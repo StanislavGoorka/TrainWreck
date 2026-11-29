@@ -1,4 +1,7 @@
 ## Boss node plus the spin boss states (SpinBossChase, SpinAttack).
+## No game scene uses these states since Laureth moved to the DirectionalSpin* states
+## (directional_spin_boss_test.gd). The suite stays while the scripts are in the project;
+## remove it together with SpinBossChase.gd, SpinAttack.gd and SpinBossStats.gd.
 extends "res://tests/helpers/tw_test_suite.gd"
 
 const SpinBossChase := preload("res://Test/Scripts/States/BossScripts/SpinBossChase.gd")

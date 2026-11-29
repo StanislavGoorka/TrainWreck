@@ -11,6 +11,9 @@ const WalkerDeath := preload("res://Test/Scripts/States/Walker/death.gd")
 const FlyingChase := preload("res://Test/Scripts/States/FlyingEnemy/FlyingChase.gd")
 const SpinBossChase := preload("res://Test/Scripts/States/BossScripts/SpinBossChase.gd")
 const SpinAttack := preload("res://Test/Scripts/States/BossScripts/SpinAttack.gd")
+const DirectionalSpinIdle := preload("res://Test/Scripts/States/BossScripts/DirectionalSpinIdle.gd")
+const DirectionalSpinChase := preload("res://Test/Scripts/States/BossScripts/DirectionalSpinChase.gd")
+const DirectionalSpinAttack := preload("res://Test/Scripts/States/BossScripts/DirectionalSpinAttack.gd")
 const BossHealthBar := preload("res://Test/Scripts/UIElements/InRunUI/BossHealthBar.gd")
 
 const PLAYER_SCENE := "res://Placeholders/Scenes/Characters/character_1.tscn"
@@ -21,13 +24,16 @@ const GAME_SCENE := "res://Test/Scenes/game.tscn"
 const BOSS_ROOMS_FOLDER := "res://Test/Scenes/Rooms/BossRooms/"
 const ENDING_ROOMS_FOLDER := "res://Test/Scenes/Rooms/EndingRooms/"
 const NPC_FOLDER := "res://Test/Scenes/NPCs/"
+const STARTING_ROOMS_FOLDER := "res://Test/Scenes/Rooms/StartingRooms/"
 const SUMMONER_SCENE := "res://Test/Scenes/Enemies/Fantasy/Boss/boris.tscn"
+const LAURETH_SCENE := "res://Test/Scenes/Enemies/Fantasy/Boss/laureth.tscn"
+const DIRECTIONS: Array[String] = ["Left", "Right", "Up", "Down"]
 const ENEMY_LAYER := 4      # layer 3, "enemies"
 const GROUND_LAYER := 32    # layer 6, "ground": holes
 const WALKER_MASK := 97     # walls + ground + objects
 ## Boss room -> name shown on the boss health bar.
 const BOSS_ROOMS := {
-	"res://Test/Scenes/Rooms/BossRooms/boss_01.tscn": "Laureth, Doom Of All Scales",
+	"res://Test/Scenes/Rooms/BossRooms/boss_01.tscn": "Laureth",
 	"res://Test/Scenes/Rooms/BossRooms/boss_02.tscn": "Boris,King Of Almaria",
 }
 const ENEMY_SCENES: Array[String] = [
@@ -35,7 +41,7 @@ const ENEMY_SCENES: Array[String] = [
 	"res://Test/Scenes/Enemies/Fantasy/hairy_fairy.tscn",
 	"res://Test/Scenes/Enemies/Fantasy/rage_fairy.tscn",
 	"res://Test/Scenes/Enemies/Fantasy/slay_fairy.tscn",
-	"res://Test/Scenes/Enemies/Fantasy/Boss/laureth.tscn",
+	LAURETH_SCENE,
 	SUMMONER_SCENE,
 ]
 
@@ -90,6 +96,9 @@ func test_enemy_scenes_have_the_nodes_their_states_need() -> void:
 		if states.has(SpinAttack):
 			assert_object(enemy.get_node_or_null("SpinHitbox")).override_failure_message(path + " needs a SpinHitbox").is_not_null()
 			assert_object(enemy.stats).override_failure_message(path).is_instanceof(SpinBossStats)
+		if states.has(DirectionalSpinChase) or states.has(DirectionalSpinAttack):
+			# Both states push an error and do nothing without DirectionalSpinBossStats.
+			assert_object(enemy.stats).override_failure_message(path + " needs DirectionalSpinBossStats").is_instanceof(DirectionalSpinBossStats)
 
 
 func test_enemies_are_on_the_enemy_layer_so_bullets_hit_them() -> void:
@@ -108,7 +117,7 @@ func test_walking_enemies_stop_at_holes_and_objects() -> void:
 	for path in ENEMY_SCENES:
 		var enemy: CollisionObject2D = _spawn(path)
 		var states := _states_by_script(enemy)
-		if states.has(WalkerChase) or states.has(SpinBossChase):
+		if states.has(WalkerChase) or states.has(SpinBossChase) or states.has(DirectionalSpinChase):
 			checked += 1
 			assert_int(enemy.collision_mask & WALKER_MASK).override_failure_message(
 				"%s: collision_mask %d must include walls, ground and objects (97)" % [path, enemy.collision_mask]).is_equal(WALKER_MASK)
@@ -154,11 +163,36 @@ func test_walker_state_animations_exist() -> void:
 				assert_array(Array(_animation_names(enemy))).override_failure_message(path + " misses " + needed[script]).contains(needed[script])
 
 
-func test_spin_boss_animations_exist(
-		do_skip := true,
-		skip_reason := "KNOWN BUG: the spin boss states ask for 'idle', 'run' and 'spin' but laureth.tscn has 'Idle', 'Chase' and 'SpinAttack' (the boss never animates; the spin falls back to rotating the sprite)") -> void:
-	var boss: Node = _spawn("res://Test/Scenes/Enemies/Fantasy/Boss/laureth.tscn")
-	assert_array(Array(_animation_names(boss))).contains("idle", "run", "spin")
+func test_laureth_has_the_directional_spin_states() -> void:
+	var boss: Node = _spawn(LAURETH_SCENE)
+	assert_object(boss).is_instanceof(Boss)
+	assert_object(boss.stats).is_instanceof(DirectionalSpinBossStats)
+	var machine: StateMachine = boss.get_node("StateMachine")
+	# The states ask for "Idle", "Chase" and "Attack" by name.
+	assert_array(machine.states.keys()).contains_exactly_in_any_order(&"Idle", &"Chase", &"Attack", &"Dead")
+	assert_object(machine.states[&"Idle"].get_script()).is_same(DirectionalSpinIdle)
+	assert_object(machine.states[&"Chase"].get_script()).is_same(DirectionalSpinChase)
+	assert_object(machine.states[&"Attack"].get_script()).is_same(DirectionalSpinAttack)
+
+
+func test_directional_spin_boss_animations_exist() -> void:
+	var checked := 0
+	for path in ENEMY_SCENES:
+		var enemy: Node = _spawn(path)
+		if not _states_by_script(enemy).has(DirectionalSpinAttack):
+			continue
+		checked += 1
+		var frames: SpriteFrames = enemy.get_node("AnimatedSprite2D").sprite_frames
+		for anim in ["Idle", "Chase"]:
+			assert_bool(frames.has_animation(anim)).override_failure_message("%s misses %s" % [path, anim]).is_true()
+		for dir in DIRECTIONS:
+			for anim in ["WindUp" + dir, "SpinAttack" + dir]:
+				assert_bool(frames.has_animation(anim)).override_failure_message("%s misses %s" % [path, anim]).is_true()
+				if frames.has_animation(anim):
+					# The windup and the attack last as long as their animation.
+					assert_int(frames.get_frame_count(anim)).override_failure_message("%s: %s has no frames" % [path, anim]).is_greater(0)
+					assert_float(frames.get_animation_speed(anim)).override_failure_message("%s: %s has no speed" % [path, anim]).is_greater(0.0)
+	assert_int(checked).is_greater(0)
 
 
 func test_summoner_boss_scene_has_its_states_and_stats() -> void:
@@ -428,6 +462,22 @@ func test_starting_room_02_has_lime() -> void:
 	var lime: NPC = room.get_node_or_null("Lime")
 	assert_object(lime).is_not_null()
 	assert_str(lime.dialogue.id).is_equal("Lime")
+
+
+func test_npcs_placed_in_starting_rooms_have_something_to_say() -> void:
+	var found := 0
+	for file_name in DirAccess.get_files_at(STARTING_ROOMS_FOLDER):
+		if not file_name.ends_with(".tscn"):
+			continue
+		var room: Node = _spawn(STARTING_ROOMS_FOLDER + file_name)
+		for npc: NPC in room.find_children("*", "Area2D", true, false).filter(func(n: Node) -> bool: return n is NPC):
+			found += 1
+			var where := "%s: %s" % [file_name, npc.name]
+			assert_object(npc.dialogue).override_failure_message(where + " has no dialogue").is_not_null()
+			if npc.dialogue:
+				assert_str(npc.dialogue.id).override_failure_message(where + ": the dialogue needs an id to save progress").is_not_empty()
+				assert_array(npc.dialogue.lines).override_failure_message(where + " has no lines").is_not_empty()
+	assert_int(found).override_failure_message("no NPCs in " + STARTING_ROOMS_FOLDER).is_greater(0)
 
 
 func test_hub_starts_its_music() -> void:

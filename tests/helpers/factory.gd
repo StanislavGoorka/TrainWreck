@@ -7,7 +7,8 @@ extends RefCounted
 const RecordingState := preload("res://tests/helpers/recording_state.gd")
 
 const PLAYER_ANIMATIONS: Array[StringName] = [&"Idle", &"NewRun", &"Dash"]
-## Walker states play "Idle", "Chase" and "Attack"; the spin boss and the summoner still ask for "idle" and "run".
+## Walker and DirectionalSpin states play "Idle", "Chase" and "Attack"; the old spin boss states
+## and the summoner still ask for "idle" and "run".
 const ENEMY_ANIMATIONS: Array[StringName] = [&"Idle", &"Chase", &"Attack", &"idle", &"run", &"Fly"]
 
 
@@ -48,6 +49,15 @@ static func enemy_stats(max_health := 10.0, speed := 100.0, damage := 1.0,
 static func spin_boss_stats(properties := {}) -> SpinBossStats:
 	var stats := SpinBossStats.new()
 	stats.max_health = 40.0
+	stats.speed = 200.0
+	for key: String in properties:
+		stats.set(key, properties[key])
+	return stats
+
+
+static func directional_spin_boss_stats(properties := {}) -> DirectionalSpinBossStats:
+	var stats := DirectionalSpinBossStats.new()
+	stats.max_health = 100.0
 	stats.speed = 200.0
 	for key: String in properties:
 		stats.set(key, properties[key])
