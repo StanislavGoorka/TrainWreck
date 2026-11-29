@@ -148,9 +148,6 @@ animations = [{
 radius = 32.0
 height = 128.0
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_oey34"]
-radius = 1152.4443
-
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_bnn4b"]
 radius = 32.0
 height = 128.0
@@ -167,20 +164,15 @@ sprite_frames = SubResource("SpriteFrames_oey34")
 animation = &"Attack"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=501045389]
+scale = Vector2(0.8, 0.8)
 shape = SubResource("CapsuleShape2D_oey34")
-
-[node name="DetectionArea" type="Area2D" parent="." unique_id=1659793293]
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" unique_id=604365477]
-shape = SubResource("CircleShape2D_oey34")
 
 [node name="AttackHitbox" type="Area2D" parent="." unique_id=147150733]
 collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=1679258414]
+scale = Vector2(0.95, 0.95)
 shape = SubResource("CapsuleShape2D_bnn4b")
 
 [node name="StateMachine" type="Node" parent="." unique_id=326978624 node_paths=PackedStringArray("initial_state")]

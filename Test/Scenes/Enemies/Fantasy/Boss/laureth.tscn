@@ -3,11 +3,12 @@
 [ext_resource type="Texture2D" uid="uid://chjnsd2rtm71u" path="res://Placeholders/Assets/Sprites/Fruit/fruit.png" id="1_4milh"]
 [ext_resource type="Script" uid="uid://27p2yw820ads" path="res://Test/state_machine.gd" id="1_6oee7"]
 [ext_resource type="Script" uid="uid://ctmq2jnrtih8s" path="res://Test/Enemy/Boss/Boss.gd" id="1_lsggw"]
-[ext_resource type="Script" uid="uid://dcftjpjmeika" path="res://Test/Scripts/States/Walker/idle.gd" id="2_4milh"]
-[ext_resource type="Resource" uid="uid://dolh6mr7gpvku" path="res://Test/Scripts/Resource/BossResource/LaurethBoss.tres" id="2_xcw82"]
-[ext_resource type="Script" uid="uid://chmxhw4mmc7db" path="res://Test/Scripts/States/BossScripts/SpinBossChase.gd" id="3_lsggw"]
-[ext_resource type="Script" uid="uid://c83tfjpayx1km" path="res://Test/Scripts/States/BossScripts/SpinAttack.gd" id="4_xcw82"]
+[ext_resource type="Resource" uid="uid://doq5imw1ssgki" path="res://Test/Scripts/Resource/BossResource/Laureth.tres" id="2_sdx0o"]
+[ext_resource type="Texture2D" uid="uid://dyen8cd23nl4f" path="res://Placeholders/Assets/Sprites/Character/attack1.png" id="4_sdx0o"]
 [ext_resource type="Script" uid="uid://ch4skdnl70o42" path="res://Test/Scripts/States/Walker/death.gd" id="5_sdx0o"]
+[ext_resource type="Script" uid="uid://yqljc4bv1kwx" path="res://Test/Scripts/States/BossScripts/DirectionalSpinIdle.gd" id="5_xcw82"]
+[ext_resource type="Script" uid="uid://dtard3w15x8fy" path="res://Test/Scripts/States/BossScripts/DirectionalSpinChase.gd" id="6_sdx0o"]
+[ext_resource type="Script" uid="uid://bf03gkfcute2w" path="res://Test/Scripts/States/BossScripts/DirectionalSpinAttack.gd" id="7_abole"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_4milh"]
 atlas = ExtResource("1_4milh")
@@ -45,6 +46,50 @@ region = Rect2(16, 0, 16, 16)
 atlas = ExtResource("1_4milh")
 region = Rect2(32, 0, 16, 16)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_7g3pd"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(80, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ucjmc"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(160, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oai5k"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(80, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fx3cx"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(160, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0qvo"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(80, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u84bt"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(160, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0lxk2"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(80, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tykby"]
+atlas = ExtResource("4_sdx0o")
+region = Rect2(160, 0, 80, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a42f1"]
+atlas = ExtResource("1_4milh")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gh6iq"]
+atlas = ExtResource("1_4milh")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cu1v0"]
+atlas = ExtResource("1_4milh")
+region = Rect2(32, 32, 16, 16)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_htl4r"]
 atlas = ExtResource("1_4milh")
 region = Rect2(0, 48, 16, 16)
@@ -56,6 +101,30 @@ region = Rect2(16, 48, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_b4o37"]
 atlas = ExtResource("1_4milh")
 region = Rect2(32, 48, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wosdc"]
+atlas = ExtResource("1_4milh")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fmxgk"]
+atlas = ExtResource("1_4milh")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vhy3q"]
+atlas = ExtResource("1_4milh")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xjxr2"]
+atlas = ExtResource("1_4milh")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tmgbv"]
+atlas = ExtResource("1_4milh")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_up1ax"]
+atlas = ExtResource("1_4milh")
+region = Rect2(32, 0, 16, 16)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_6oee7"]
 animations = [{
@@ -103,6 +172,64 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_7g3pd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ucjmc")
+}],
+"loop": 0,
+"name": &"SpinAttackDown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oai5k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fx3cx")
+}],
+"loop": 0,
+"name": &"SpinAttackLeft",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0qvo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u84bt")
+}],
+"loop": 0,
+"name": &"SpinAttackRight",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0lxk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tykby")
+}],
+"loop": 0,
+"name": &"SpinAttackUp",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a42f1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gh6iq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cu1v0")
+}],
+"loop": 0,
+"name": &"WindUpDown",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_htl4r")
 }, {
 "duration": 1.0,
@@ -111,36 +238,56 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_b4o37")
 }],
-"loop": 1,
-"name": &"SpinAttack",
+"loop": 0,
+"name": &"WindUpLeft",
 "speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wosdc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fmxgk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vhy3q")
+}],
+"loop": 0,
+"name": &"WindUpRight",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xjxr2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tmgbv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_up1ax")
+}],
+"loop": 0,
+"name": &"WindUpUp",
+"speed": 5.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4milh"]
 radius = 64.0
 height = 128.0
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_lsggw"]
-radius = 128.0
-
 [node name="Laureth" type="CharacterBody2D" unique_id=826778869 groups=["Enemies"]]
 collision_layer = 4
 collision_mask = 97
 script = ExtResource("1_lsggw")
-stats = ExtResource("2_xcw82")
+stats = ExtResource("2_sdx0o")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1754313837]
 scale = Vector2(12, 12)
 sprite_frames = SubResource("SpriteFrames_6oee7")
-animation = &"SpinAttack"
+animation = &"SpinAttackUp"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=434637230]
 shape = SubResource("CapsuleShape2D_4milh")
-
-[node name="SpinHitbox" type="Area2D" parent="." unique_id=1642921772]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SpinHitbox" unique_id=220429523]
-shape = SubResource("CircleShape2D_lsggw")
 
 [node name="StateMachine" type="Node" parent="." unique_id=1845714597 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("1_6oee7")
@@ -148,15 +295,15 @@ initial_state = NodePath("Idle")
 metadata/_custom_type_script = "uid://27p2yw820ads"
 
 [node name="Idle" type="Node" parent="StateMachine" unique_id=1742545795]
-script = ExtResource("2_4milh")
+script = ExtResource("5_xcw82")
 metadata/_custom_type_script = "uid://bl77pnr08a6od"
 
 [node name="Chase" type="Node" parent="StateMachine" unique_id=1282122354]
-script = ExtResource("3_lsggw")
+script = ExtResource("6_sdx0o")
 metadata/_custom_type_script = "uid://bl77pnr08a6od"
 
-[node name="SpinAttack" type="Node" parent="StateMachine" unique_id=892816329]
-script = ExtResource("4_xcw82")
+[node name="Attack" type="Node" parent="StateMachine" unique_id=892816329]
+script = ExtResource("7_abole")
 metadata/_custom_type_script = "uid://bl77pnr08a6od"
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=570217616]

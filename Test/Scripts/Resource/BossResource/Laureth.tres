@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="DirectionalSpinBossStats" format=3 uid="uid://doq5imw1ssgki"]
+
+[ext_resource type="Script" uid="uid://87s1uls37ewc" path="res://Test/Scripts/Resource/ResourceData/BossTypes/DirectionalSpinBossStats.gd" id="1_r8rxl"]
+
+[resource]
+script = ExtResource("1_r8rxl")
+show_attack_area = true
+boss_name = "Laureth"
+max_health = 100.0
+status_immunities = 8
+metadata/_custom_type_script = "uid://87s1uls37ewc"

@@ -164,6 +164,7 @@ animations = [{
 radius = 32.0
 
 [node name="SlayFairy" type="CharacterBody2D" unique_id=1681345278 groups=["Enemies"]]
+z_index = 1
 scale = Vector2(2, 2)
 collision_layer = 4
 script = ExtResource("1_vwgg0")
@@ -171,7 +172,7 @@ stats = ExtResource("2_cn0jq")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1902261154]
 sprite_frames = SubResource("SpriteFrames_s1fef")
-animation = &"Hurt"
+animation = &"Fly"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=261057620]
 visible = false
