@@ -8,15 +8,15 @@ Na GitHubie odpalają się przy każdym pushu i pull requeście (`.github/workfl
 | Katalog | Co testuje |
 |---|---|
 | `unit/resources` | `StatusEffect`, `ItemData` (ikony, opisy statystyk), `DialogueData`, domyślne wartości statystyk, `ResourceFolder` (listowanie zasobów także w eksporcie, pliki `.remap`) |
-| `unit/player` | `Player` (przedmioty, statystyki, kolejność bonusów płaskich i mnożników, limity `StatLimits`: maks. zdrowie i minimalny odstęp strzałów, obrażenia, pickupy), stany Idle/Move/Dash, stany broni i odrzut |
+| `unit/player` | `Player` (przedmioty, statystyki, kolejność bonusów płaskich i mnożników, limity `StatLimits`: maks. zdrowie, minimalny odstęp strzałów i cooldown dasha, obrażenia, pickupy), stany Idle/Move/Dash (dash: stała prędkość, cooldown, zatrzymanie przed ścianą i krawędzią pokoju, przeskok nad dziurą lub zatrzymanie na jej krawędzi), stany broni i odrzut |
 | `unit/enemy` | `Enemy`, `StatusComponent` (burn/poison/freeze/bleed), AI walkera, latający wróg, boss (SpinBossChase/SpinAttack, spin tylko przy linii wzroku), boss Summoner (okno podatności, limit obrażeń, fale, stany), nawigacja wrogów (`nav_mask`, pomiar ciała, omijanie ścian i dziur, powrót do linii prostej, spowolnienie statusem w stanach Chase) |
 | `unit/state_machine` | `StateMachine` i `State` |
-| `unit/game_state` | progresja, odblokowywanie postaci, zapis/odczyt, reset zapisu, koniec runu, piętra, zegar runu |
+| `unit/game_state` | progresja, odblokowywanie postaci, zapis/odczyt, reset zapisu, koniec runu, piętra, zegar runu, limit czasu piętra (odliczanie, koniec czasu, pokój końcowy) |
 | `unit/audio`, `unit/settings` | `Audio` (głośności, crossfade, SFX), `GameSettings`, panel i overlay ustawień |
-| `unit/ui` | HUD (serca w siatce z limitem, statystyki z limitem szybkostrzelności, waluta, wspólny zegar runu, piętro, przytrzymanie Tab, przedmioty, popup, pasek bossa), dialogi (pozycja nad kotwicą, korekta wysokości), prompt interakcji, Game Over, ekran zwycięstwa, menu-książka, wybór postaci, credits (dane, przewijanie, pomijanie), asynchroniczny loader scen (sukces, błąd, ponowienie, blokada kolejnych żądań) |
+| `unit/ui` | HUD (serca w siatce z limitem, statystyki z limitem szybkostrzelności, waluta, odliczanie czasu piętra, pasek cooldownu dasha, piętro, przytrzymanie Tab, przedmioty, popup, pasek bossa), dialogi (pozycja nad kotwicą, korekta wysokości), prompt interakcji, Game Over (także „OUT OF TIME”), ekran zwycięstwa, menu-książka, wybór postaci, credits (dane, przewijanie, pomijanie), asynchroniczny loader scen (sukces, błąd, ponowienie, blokada kolejnych żądań) |
 | `unit/interactables` | `Interactable`, `NPC`, `CharacterStation`, `TrainDoor`, `Portal` |
-| `unit/world` | pickupy, piedestały, pociski, pokoje i pokój bossa (także zwycięstwo na ostatnim piętrze, jednokrotne podłączenie `PlayerDetector`, `RoomNav` w pokoju), `RoomNav` (granice z kafli i markerów, ścieżki, dziury, odstęp dużych wrogów, koszt przy ścianach, cache siatek, przesunięcie pokoju, `line_clear`), generator poziomu i przejścia między piętrami, kamera |
-| `integration` | integralność projektu (kompilacja, sceny, zasoby, ścieżki `res://`, sygnały, akcje wejścia, autoloady, nazwy warstw fizyki, TileSety pokoi i huba, warstwy fizyki TileSetu pokoi i kafle dziur, błędy kafli w scenach pokoi), dane `.tres` (także arkusze ikon UI), testy dymne prawdziwych scen (także warstwy i maski kolizji wrogów i gracza) |
+| `unit/world` | pickupy, piedestały, pociski, pokoje i pokój bossa (także pokój końcowy zatrzymujący odliczanie, zwycięstwo na ostatnim piętrze, jednokrotne podłączenie `PlayerDetector`, `RoomNav` w pokoju), `RoomNav` (granice z kafli i markerów, ścieżki, dziury, odstęp dużych wrogów, koszt przy ścianach, cache siatek, przesunięcie pokoju, `line_clear`), generator poziomu i przejścia między piętrami (także start odliczania na każdym piętrze i oznaczenie pokoju końcowego), kamera |
+| `integration` | integralność projektu (kompilacja, sceny, zasoby, ścieżki `res://`, sygnały, akcje wejścia, autoloady, nazwy warstw fizyki, TileSety pokoi i huba, warstwy fizyki TileSetu pokoi i kafle dziur, błędy kafli w scenach pokoi), dane `.tres` (także arkusze ikon UI), testy dymne prawdziwych scen (także sceny NPC, warstwy i maski kolizji wrogów i gracza) |
 | `helpers` | klasa bazowa, fabryka fixture'ów (także pokoje do nawigacji: `nav_room`, `nav_block`, `nav_cell`), dublery testowe |
 
 ## Uruchamianie lokalnie
@@ -66,7 +66,6 @@ Po naprawieniu buga usuń `do_skip`/`skip_reason` z testu (a dla skanów integra
 
 | Bug | Test |
 |---|---|
-| `start_dash_cooldown()` czyta nieistniejące `dash_cooldown`, dash nie ma cooldownu | `player_test` › `test_start_dash_cooldown_uses_the_character_stats` |
 | `GameState.CHARACTER_FOLDER` wskazuje folder bez postaci | `game_state_test` › `test_characters_folder_contains_character_definitions` |
 | `SlingerStats.tres` ma stare nazwy pól (statystyki ignorowane) | `resource_data_test` › `test_known_stale_resources_are_fixed` |
 | Gracz: `DashTimer` → nieistniejące `_on_dash_timer_timeout` | `project_integrity_test` › `test_known_bad_connections_are_fixed` |

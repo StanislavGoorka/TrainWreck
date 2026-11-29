@@ -224,9 +224,9 @@ func test_hiding_a_hidden_prompt_does_nothing() -> void:
 
 # --- GameOverScreen ----------------------------------------------------------------
 
-func _game_over(won: bool, coins: int) -> GameOverScreen:
+func _game_over(won: bool, coins: int, reason := "") -> GameOverScreen:
 	var screen: GameOverScreen = auto_free(GameOverScreen.new())
-	screen.setup(won, {"won": won, "abandoned": false, "coins": coins})
+	screen.setup(won, {"won": won, "abandoned": false, "coins": coins, "reason": reason})
 	add_child(screen)
 	return screen
 
@@ -250,6 +250,20 @@ func test_game_over_screen_after_a_win() -> void:
 func test_game_over_screen_after_a_death() -> void:
 	var screen := _game_over(false, 0)
 	assert_array(Array(_labels(screen))).contains("GAME OVER", "Coins collected: 0")
+
+
+func test_game_over_screen_when_the_time_runs_out() -> void:
+	var screen := _game_over(false, 4, "time")
+	var labels := Array(_labels(screen))
+	assert_array(labels).contains("OUT OF TIME", "Coins collected: 4")
+	assert_array(labels).not_contains("GAME OVER")
+
+
+func test_game_over_screen_without_a_reason_in_an_older_summary() -> void:
+	var screen: GameOverScreen = auto_free(GameOverScreen.new())
+	screen.setup(false, {"won": false, "abandoned": false, "coins": 0})
+	add_child(screen)
+	assert_array(Array(_labels(screen))).contains("GAME OVER")
 
 
 func test_game_over_screen_offers_a_new_run_or_the_hub() -> void:

@@ -1,4 +1,4 @@
-## HUD widgets that follow the player: hearts, stats, coins and keys, run timer,
+## HUD widgets that follow the player: hearts, stats, coins and keys, floor countdown, dash bar,
 ## item icons, item pickup popup, map placeholder, boss health bar and HUD layout.
 extends "res://tests/helpers/tw_test_suite.gd"
 
@@ -12,6 +12,7 @@ const MapUI := preload("res://Test/Scripts/UIElements/InRunUI/MapUI.gd")
 const BossHealthBar := preload("res://Test/Scripts/UIElements/InRunUI/BossHealthBar.gd")
 const HUD := preload("res://Test/Scripts/UIElements/InRunUI/HUD.gd")
 const COUNTDOWN_SCENE := preload("res://Test/Scenes/UIScenes/UIElements/timer.tscn")
+const DashBar := preload("res://Test/Scripts/Character/DashBar.gd")
 
 var player: Player
 
@@ -166,38 +167,138 @@ func test_currency_ui_without_player_still_builds_its_rows() -> void:
 	assert_str(ui.coin_label.text).is_empty()
 
 
-# --- TimerUI -----------------------------------------------------------------------
+# --- TimerUI (floor countdown) -----------------------------------------------------
 
-func test_run_timer_displays_the_shared_run_clock() -> void:
+func _timer_ui() -> Label:
 	var timer: Label = _widget(TimerUI)
 	timer.set_process(false)
+	return timer
+
+
+func test_floor_timer_shows_dashes_without_a_time_limit() -> void:
+	GameState.run_time = 65.0
+	var timer := _timer_ui()
 	timer._process(0.0)
-	assert_str(timer.text).is_equal("00:00")
-	GameState.run_time = 65.4
+	assert_str(timer.text).is_equal("--:--")
+
+
+func test_floor_timer_counts_down_the_time_left() -> void:
+	GameState.start_floor_timer(120.0)
+	var timer := _timer_ui()
+	timer._process(0.0)
+	assert_str(timer.text).is_equal("02:00")
+	GameState.time_left = 65.0
 	timer._process(0.0)
 	assert_str(timer.text).is_equal("01:05")
-	GameState.run_time = 665.4
-	timer._process(0.0)
-	assert_str(timer.text).is_equal("11:05")
 
 
-func test_run_timer_keeps_the_same_clock_when_the_widget_is_recreated() -> void:
-	GameState.run_time = 63.0
-	var timer: Label = _widget(TimerUI)
+func test_floor_timer_rounds_up_so_the_last_second_still_shows() -> void:
+	GameState.start_floor_timer(120.0)
+	var timer := _timer_ui()
+	GameState.time_left = 64.1
 	timer._process(0.0)
-	assert_str(timer.text).is_equal("01:03")
+	assert_str(timer.text).is_equal("01:05")
+	GameState.time_left = 0.2
+	timer._process(0.0)
+	assert_str(timer.text).is_equal("00:01")
+
+
+func test_floor_timer_turns_red_when_time_is_low() -> void:
+	GameState.start_floor_timer(120.0)
+	var timer := _timer_ui()
+	GameState.time_left = timer.low_time_threshold + 1.0
+	timer._process(0.0)
+	assert_bool(timer.is_low).is_false()
+	assert_bool(timer.has_theme_color_override("font_color")).is_false()
+	GameState.time_left = timer.low_time_threshold
+	timer._process(0.0)
+	assert_bool(timer.is_low).is_true()
+	assert_that(timer.get_theme_color("font_color")).is_equal(timer.low_time_color)
+	GameState.start_floor_timer(120.0)   # the next floor
+	timer._process(0.0)
+	assert_bool(timer.is_low).is_false()
+	assert_bool(timer.has_theme_color_override("font_color")).is_false()
+
+
+func test_floor_timer_is_not_red_once_the_ending_is_reached() -> void:
+	GameState.start_floor_timer(120.0)
+	GameState.time_left = 5.0
+	GameState.reach_ending()
+	var timer := _timer_ui()
+	timer._process(0.0)
+	assert_str(timer.text).is_equal("00:05")
+	assert_bool(timer.is_low).is_false()
+
+
+func test_floor_timer_keeps_the_same_countdown_when_the_widget_is_recreated() -> void:
+	GameState.start_floor_timer(63.0)
+	var timer := _timer_ui()
+	timer._process(0.0)
 	timer.free()
-	var replacement: Label = _widget(TimerUI)
+	var replacement := _timer_ui()
 	replacement._process(0.0)
 	assert_str(replacement.text).is_equal("01:03")
 
 
-func test_run_timer_does_not_advance_the_shared_clock() -> void:
-	var timer: Label = _widget(TimerUI)
-	GameState.run_time = 12.0
+func test_floor_timer_does_not_change_the_shared_clock() -> void:
+	GameState.start_floor_timer(12.0)
+	GameState.run_time = 7.0
+	var timer := _timer_ui()
 	timer._process(5.0)
-	assert_float(GameState.run_time).is_equal(12.0)
+	assert_float(GameState.time_left).is_equal(12.0)
+	assert_float(GameState.run_time).is_equal(7.0)
 	assert_str(timer.text).is_equal("00:12")
+
+
+# --- DashBar -----------------------------------------------------------------------
+
+func _dash_bar() -> ProgressBar:
+	var bar: ProgressBar = DashBar.new()
+	player.add_child(bar)   # DashBar reads its parent; it is freed with the player
+	bar.set_process(false)
+	return bar
+
+
+func test_dash_bar_is_hidden_while_the_dash_is_ready() -> void:
+	var bar := _dash_bar()
+	bar._process(0.0)
+	assert_float(bar.value).is_zero()
+	assert_bool(bar.shown).is_false()
+	assert_float(bar.modulate.a).is_zero()
+	assert_object(bar.fade_tween).is_null()
+
+
+func test_dash_bar_shows_the_remaining_cooldown_and_fades_in() -> void:
+	var bar := _dash_bar()
+	player.start_dash_cooldown()
+	player.dash_cooldown_remaining = player.current_stats.dash_cooldown * 0.5
+	bar._process(0.0)
+	assert_float(bar.value).is_equal_approx(0.5, 0.001)
+	assert_bool(bar.shown).is_true()
+	bar.fade_tween.custom_step(bar.fade_time + 0.01)
+	assert_float(bar.modulate.a).is_equal_approx(1.0, 0.001)
+
+
+func test_dash_bar_fades_out_when_the_dash_is_ready_again() -> void:
+	var bar := _dash_bar()
+	player.start_dash_cooldown()
+	bar._process(0.0)
+	bar.fade_tween.custom_step(bar.fade_time + 0.01)
+	player._physics_process(player.current_stats.dash_cooldown + 0.125)
+	bar._process(0.0)
+	assert_float(bar.value).is_zero()
+	assert_bool(bar.shown).is_false()
+	bar.fade_tween.custom_step(bar.fade_time + 0.01)
+	assert_float(bar.modulate.a).is_equal_approx(0.0, 0.001)
+
+
+func test_dash_bar_sits_centred_above_the_head() -> void:
+	var bar := _dash_bar()
+	assert_vector(bar.custom_minimum_size).is_equal(bar.bar_size)
+	assert_vector(bar.position).is_equal(bar.head_offset - Vector2(bar.bar_size.x / 2.0, bar.bar_size.y))
+	assert_float(bar.max_value).is_equal(1.0)
+	assert_bool(bar.show_percentage).is_false()
+	assert_int(bar.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
 
 
 # --- Countdown timer (timer.tscn) --------------------------------------------------

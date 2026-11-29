@@ -120,6 +120,21 @@ func test_fire_rate_line_stops_at_the_fire_interval_limit() -> void:
 		.contains_exactly("+%s Fire Rate" % String.num(expected, 2))
 
 
+func test_dash_cooldown_lines(property: String, value: float, expected: String, test_parameters := [
+	["dash_cooldown_add", -0.2, "-0.2s Dash Cooldown"],
+	["dash_cooldown_add", 0.5, "+0.5s Dash Cooldown"],
+	["dash_cooldown_mult", 0.8, "Dash Cooldown x0.8"],
+]) -> void:
+	var item := Factory.item({property: value})
+	assert_array(item.get_stat_lines()).contains_exactly(expected)
+
+
+func test_item_without_dash_cooldown_changes_has_no_dash_cooldown_line() -> void:
+	var item := Factory.item({"dash_distance_add": 25.0})
+	for line in item.get_stat_lines():
+		assert_str(line).not_contains("Dash Cooldown")
+
+
 func test_fire_rate_line_without_base_weapon_is_generic() -> void:
 	var item := Factory.item({"fire_rate_add": -0.2})
 	assert_array(item.get_stat_lines()).contains_exactly("Fire Rate changed")

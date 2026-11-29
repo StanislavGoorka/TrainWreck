@@ -20,6 +20,7 @@ const CREDITS_SCENE := "res://Test/Scenes/UIScenes/UIFullScenes/credits.tscn"
 const GAME_SCENE := "res://Test/Scenes/game.tscn"
 const BOSS_ROOMS_FOLDER := "res://Test/Scenes/Rooms/BossRooms/"
 const ENDING_ROOMS_FOLDER := "res://Test/Scenes/Rooms/EndingRooms/"
+const NPC_FOLDER := "res://Test/Scenes/NPCs/"
 const SUMMONER_SCENE := "res://Test/Scenes/Enemies/Fantasy/Boss/boris.tscn"
 const ENEMY_LAYER := 4      # layer 3, "enemies"
 const GROUND_LAYER := 32    # layer 6, "ground": holes
@@ -232,9 +233,11 @@ func test_player_sprites_have_the_animations_the_states_play() -> void:
 
 func test_player_body_has_a_dash_animation(
 		do_skip := true,
-		skip_reason := "KNOWN BUG: Dash.gd plays 'Dash' only if it exists; the Body SpriteFrames call it 'Roll', so dashing shows no animation") -> void:
+		skip_reason := "KNOWN BUG: the Dash state plays dash_animation ('Dash' by default, not set in character_1.tscn); the Body SpriteFrames call it 'Roll', so dashing shows no animation") -> void:
 	var player: Player = _spawn(PLAYER_SCENE)
-	assert_bool(player.get_node("Body").sprite_frames.has_animation("Dash")).is_true()
+	var dash_animation: StringName = player.get_node("StateMachine/Dash").dash_animation
+	assert_bool(player.get_node("Body").sprite_frames.has_animation(dash_animation)) \
+		.override_failure_message("Body has no '%s' animation" % dash_animation).is_true()
 
 
 func test_player_scene_spawns_without_errors() -> void:
@@ -403,6 +406,30 @@ func test_hub_has_the_train_door_and_emil() -> void:
 	assert_object(emil.dialogue_text).is_not_null()
 
 
+func test_npc_scenes_are_npcs_with_something_to_say() -> void:
+	var found := 0
+	for file_name in DirAccess.get_files_at(NPC_FOLDER):
+		if not file_name.ends_with(".tscn"):
+			continue
+		found += 1
+		var path := NPC_FOLDER + file_name
+		var npc: Node = _spawn(path)
+		assert_object(npc).override_failure_message(path + " is not an NPC").is_instanceof(NPC)
+		assert_object(npc.dialogue).override_failure_message(path + " has no dialogue").is_not_null()
+		if npc.dialogue:
+			assert_str(npc.dialogue.id).override_failure_message(path + ": the dialogue needs an id to save progress").is_not_empty()
+			assert_array(npc.dialogue.lines).override_failure_message(path + " has no lines").is_not_empty()
+		assert_object(npc.dialogue_text).override_failure_message(path).is_not_null()
+	assert_int(found).override_failure_message("no NPC scenes in " + NPC_FOLDER).is_greater(0)
+
+
+func test_starting_room_02_has_lime() -> void:
+	var room: Node = _spawn("res://Test/Scenes/Rooms/StartingRooms/start_02.tscn")
+	var lime: NPC = room.get_node_or_null("Lime")
+	assert_object(lime).is_not_null()
+	assert_str(lime.dialogue.id).is_equal("Lime")
+
+
 func test_hub_starts_its_music() -> void:
 	var hub: Node2D = _spawn(HUB_SCENE_PATH)
 	assert_object(Audio._current_stream).is_same(hub.get_node("MusicTrigger").track)
@@ -433,7 +460,9 @@ func test_run_scene_builds_a_level_around_the_player() -> void:
 	assert_str(stack.action).is_equal("Show")
 	assert_float(stack.modulate.a).is_zero()
 	assert_str(stack.get_node("FloorUI").text).is_equal(GameState.floor_title(GameState.current_floor))
-	assert_str(stack.get_node("TimerUI").text).is_equal(GameState.format_time(GameState.run_time))
+	assert_float(GameState.time_limit).is_equal(generator.floor_time_limit)
+	assert_float(GameState.time_limit).override_failure_message("a floor needs a time limit").is_greater(0.0)
+	assert_str(stack.get_node("TimerUI").text).is_equal(GameState.format_time(ceilf(GameState.time_left)))
 	assert_str(hud.get_node("TopLeft/Stack/CurrencyUI").coin_label.text).is_equal("00")
 	assert_int(hud.get_node("TopLeft/Stack/HealthUI").get_child_count()).is_greater(0)
 	assert_bool(hud.get_node("BottomCenter/BossHealthBar").visible).is_false()

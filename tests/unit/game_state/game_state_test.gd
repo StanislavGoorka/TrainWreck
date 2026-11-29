@@ -443,6 +443,109 @@ func test_floor_time_restarts_on_a_new_floor_but_run_time_keeps_counting() -> vo
 	assert_array(state.floor_times).is_equal([2.0])
 
 
+# --- Floor countdown ---------------------------------------------------------------
+
+func _running_state() -> Node:
+	var state := _new_game_state()
+	state.run_active = true
+	return state
+
+
+func test_a_new_game_state_has_no_floor_countdown() -> void:
+	var state := _new_game_state()
+	assert_float(state.time_limit).is_zero()
+	assert_float(state.time_left).is_zero()
+	assert_bool(state.ending_reached).is_false()
+
+
+func test_start_floor_timer_sets_a_full_countdown() -> void:
+	var state := _running_state()
+	state.ending_reached = true
+	state.start_floor_timer(120.0)
+	assert_float(state.time_limit).is_equal(120.0)
+	assert_float(state.time_left).is_equal(120.0)
+	assert_bool(state.ending_reached).is_false()
+
+
+func test_countdown_runs_with_the_run_clock() -> void:
+	var state := _running_state()
+	state.start_floor_timer(10.0)
+	state._process(2.0)
+	state._process(0.5)
+	assert_float(state.time_left).is_equal_approx(7.5, 0.0001)
+	assert_bool(state.run_active).is_true()
+
+
+func test_countdown_stops_outside_a_run_after_game_over_or_when_paused(run_active: bool, game_over: bool, clock_paused: bool, test_parameters := [
+	[false, false, false],
+	[true, true, false],
+	[true, false, true],
+]) -> void:
+	var state := _new_game_state()
+	state.start_floor_timer(10.0)
+	state.run_active = run_active
+	state.game_over = game_over
+	state.clock_paused = clock_paused
+	state._process(3.0)
+	assert_float(state.time_left).is_equal(10.0)
+
+
+func test_without_a_time_limit_the_run_never_runs_out_of_time() -> void:
+	var state := _running_state()
+	var expired := []
+	state.time_expired.connect(func() -> void: expired.append(true))
+	state._process(1000.0)
+	assert_array(expired).is_empty()
+	assert_bool(state.run_active).is_true()
+
+
+func test_reaching_the_ending_stops_the_countdown() -> void:
+	var state := _running_state()
+	state.start_floor_timer(10.0)
+	state._process(4.0)
+	state.reach_ending()
+	state._process(100.0)
+	assert_float(state.time_left).is_equal_approx(6.0, 0.0001)
+	assert_bool(state.run_active).is_true()
+
+
+func test_running_out_of_time_ends_the_run_as_a_loss() -> void:
+	var state := _running_state()
+	var expired := []
+	state.time_expired.connect(func() -> void: expired.append(true))
+	state.start_floor_timer(5.0)
+	state._process(4.0)
+	assert_array(expired).is_empty()
+	state._process(2.0)
+	assert_float(state.time_left).is_zero()
+	assert_array(expired).has_size(1)
+	assert_bool(state.run_active).is_false()
+	assert_bool(state.game_over).is_true()
+	assert_bool(state.last_run["won"]).is_false()
+	assert_str(state.last_run["reason"]).is_equal("time")
+	assert_int(int(state.lifetime_stats["deaths"])).is_equal(1)
+	var screens := _game_over_screens()
+	assert_array(screens).has_size(1)
+	assert_str(screens[0].summary["reason"]).is_equal("time")
+
+
+func test_time_runs_out_only_once() -> void:
+	var state := _running_state()
+	var expired := []
+	state.time_expired.connect(func() -> void: expired.append(true))
+	state.start_floor_timer(1.0)
+	state._process(2.0)
+	state._process(2.0)
+	assert_array(expired).has_size(1)
+	assert_int(int(state.lifetime_stats["deaths"])).is_equal(1)
+
+
+func test_a_normal_run_end_has_no_reason() -> void:
+	var state := _running_state()
+	state.end_run(false)
+	assert_str(state.last_run["reason"]).is_empty()
+
+
 # --- Configuration -----------------------------------------------------------------
 
 func test_scene_paths_point_to_existing_scenes() -> void:

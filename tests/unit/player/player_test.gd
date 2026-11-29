@@ -398,12 +398,46 @@ func test_dash_cooldown_counts_down() -> void:
 	assert_bool(player.can_dash()).is_true()
 
 
-func test_start_dash_cooldown_uses_the_character_stats(
-		do_skip := true,
-		skip_reason := "KNOWN BUG: character.gd start_dash_cooldown() reads current_stats.dash_cooldown, which CharacterStats does not define (dash has no cooldown)") -> void:
-	var player := _spawn()
+func test_start_dash_cooldown_uses_the_character_stats() -> void:
+	var stats := Factory.character_stats()
+	stats.dash_cooldown = 0.75
+	var player := _spawn(stats)
 	player.start_dash_cooldown()
 	assert_bool(player.can_dash()).is_false()
+	assert_float(player.dash_cooldown_remaining).is_equal(0.75)
+
+
+func test_dash_cooldown_ratio_shrinks_from_one_to_zero() -> void:
+	var player := _spawn()
+	assert_float(player.dash_cooldown_ratio()).is_zero()
+	player.start_dash_cooldown()
+	assert_float(player.dash_cooldown_ratio()).is_equal(1.0)
+	player._physics_process(player.current_stats.dash_cooldown * 0.25)
+	assert_float(player.dash_cooldown_ratio()).is_equal_approx(0.75, 0.0001)
+	player._physics_process(player.current_stats.dash_cooldown)
+	assert_float(player.dash_cooldown_ratio()).is_zero()
+
+
+func test_dash_cooldown_items_add_then_multiply() -> void:
+	var stats := Factory.character_stats()
+	stats.dash_cooldown = 1.0
+	var player := _spawn(stats)
+	player.add_item(Factory.item({"dash_cooldown_add": 0.5}), true)
+	player.add_item(Factory.item({"dash_cooldown_mult": 0.5}), true)
+	assert_float(player.current_stats.dash_cooldown).is_equal_approx((1.0 + 0.5) * 0.5, 0.0001)
+
+
+func test_dash_cooldown_never_drops_below_the_limit() -> void:
+	var player := _spawn()
+	player.add_item(Factory.item({"dash_cooldown_add": -5.0}), true)
+	assert_float(player.current_stats.dash_cooldown).is_equal(StatLimits.MIN_DASH_COOLDOWN)
+
+
+func test_starting_dash_cooldown_below_the_limit_is_clamped() -> void:
+	var stats := Factory.character_stats()
+	stats.dash_cooldown = 0.0
+	var player := _spawn(stats)
+	assert_float(player.current_stats.dash_cooldown).is_equal(StatLimits.MIN_DASH_COOLDOWN)
 
 
 # --- Characters --------------------------------------------------------------------
