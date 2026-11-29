@@ -129,6 +129,32 @@ func test_entering_a_room_without_enemies_keeps_it_open() -> void:
 	assert_array(room.spawned_calls).is_empty()
 
 
+func test_rooms_are_not_the_ending_room_by_default() -> void:
+	var room := _room(EMPTY_ROOM)
+	assert_bool(room.is_ending_room).is_false()
+	GameState.start_floor_timer(60.0)
+	room._on_player_detector_body_entered(player)
+	assert_bool(GameState.ending_reached).is_false()
+
+
+func test_entering_the_ending_room_stops_the_floor_countdown() -> void:
+	var room := _room(EMPTY_ROOM)
+	room.is_ending_room = true
+	GameState.start_floor_timer(60.0)
+	room._on_player_detector_body_entered(player)
+	assert_bool(GameState.ending_reached).is_true()
+
+
+func test_only_the_player_reaches_the_ending() -> void:
+	var room := _room(EMPTY_ROOM)
+	room.is_ending_room = true
+	GameState.start_floor_timer(60.0)
+	var enemy: Enemy = auto_free(Factory.enemy())
+	add_child(enemy)
+	room._on_player_detector_body_entered(enemy)
+	assert_bool(GameState.ending_reached).is_false()
+
+
 func test_only_the_player_triggers_the_room() -> void:
 	var room := _room(ONE_ENEMY_ROOM)
 	var enemy: Enemy = auto_free(Factory.enemy())

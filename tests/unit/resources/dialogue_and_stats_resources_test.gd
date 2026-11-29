@@ -67,6 +67,21 @@ func test_spin_boss_defaults_form_a_valid_attack_cycle() -> void:
 	assert_float(stats.spin_move_speed_mult).is_between(0.0, 1.0)
 
 
+func test_directional_spin_boss_defaults_form_a_valid_attack() -> void:
+	var stats := DirectionalSpinBossStats.new()
+	assert_object(stats).is_instanceof(BossStats)
+	assert_float(stats.attack_trigger_range).is_greater(0.0)
+	assert_float(stats.attack_radius).is_greater_equal(stats.attack_trigger_range)
+	assert_float(stats.attack_arc_degrees).is_equal(180.0)
+	assert_float(stats.attack_damage).is_greater(0.0)
+	assert_float(stats.recovery_time).is_greater_equal(0.0)
+	assert_float(stats.windup_time).is_greater(0.0)
+	assert_float(stats.attack_time).is_greater(0.0)
+	assert_float(stats.damage_start).is_equal(0.0)
+	assert_float(stats.damage_end).is_equal(1.0)
+	assert_bool(stats.show_attack_area).is_false()
+
+
 func test_pickup_defaults() -> void:
 	var pickup := PickupData.new()
 	assert_int(pickup.type).is_equal(PickupData.PickupType.COIN)

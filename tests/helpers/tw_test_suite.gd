@@ -3,7 +3,7 @@
 ## The game keeps state in autoload singletons (GameState, Audio, GameSettings), in
 ## engine singletons (pause, Input, AudioServer, the global RNG) and in user:// files.
 ## This class snapshots all of it before each test and restores it afterwards (floor
-## progress and run clock included), so
+## progress, run clock and floor countdown included), so
 ## tests cannot leak into each other and never overwrite the developer's real save.
 ##
 ## Suites that override a hook must call super(), e.g. [code]super.before_test()[/code]
@@ -24,6 +24,7 @@ const GAME_STATE_FIELDS: Array[String] = [
 	"meta_currency", "unlocks", "lifetime_stats", "dialogue_progress",
 	"game_over", "run_active", "last_run",
 	"current_floor", "total_floors", "run_time", "floor_time", "floor_times", "clock_paused",
+	"time_limit", "time_left", "ending_reached",
 ]
 
 var _user_files := {}
@@ -61,6 +62,10 @@ func before_test() -> void:
 	GameState.floor_time = 0.0
 	GameState.floor_times.clear()
 	GameState.clock_paused = false
+	# No floor countdown unless a test starts one (rooms.gd starts it for every floor).
+	GameState.time_limit = 0.0
+	GameState.time_left = 0.0
+	GameState.ending_reached = false
 
 
 func after_test() -> void:

@@ -24,7 +24,7 @@ func before_test() -> void:
 	for state: State in machine.states.values():
 		state.transition_requested.connect(func(state_name: StringName, _msg := {}) -> void: requests.append(state_name))
 
-	player = auto_free(Factory.player(Factory.character_stats(100.0)))
+	player = auto_free(Factory.player(Factory.character_stats(20.0)))   # stays under StatLimits.MAX_HEALTH
 	add_child(player)
 	player.set_physics_process(false)   # no contact damage, so health only changes through attacks
 	player.global_position = Vector2(1000, 0)
@@ -137,7 +137,7 @@ func test_attack_swings_immediately_and_hits_players_in_range() -> void:
 	attack.enter()
 	assert_vector(enemy.velocity).is_equal(Vector2.ZERO)
 	assert_str(String(enemy.get_node("AnimatedSprite2D").animation)).is_equal("Attack")
-	assert_float(player.health).is_equal(100.0 - 1.5)
+	assert_float(player.health).is_equal(20.0 - 1.5)
 	assert_float(attack.cooldown_timer).is_equal(0.5)
 
 
@@ -147,9 +147,9 @@ func test_attack_swings_again_after_the_cooldown() -> void:
 	var attack := _state("Attack")
 	attack.enter()
 	attack.physics_update(0.25)
-	assert_float(player.health).is_equal(100.0 - 1.5)
+	assert_float(player.health).is_equal(20.0 - 1.5)
 	attack.physics_update(0.25)
-	assert_float(player.health).is_equal(100.0 - 3.0)
+	assert_float(player.health).is_equal(20.0 - 3.0)
 	assert_array(requests).is_empty()
 
 
@@ -157,7 +157,7 @@ func test_attack_resumes_the_chase_when_the_player_escapes() -> void:
 	enemy.target = player
 	var attack := _state("Attack")
 	attack.enter()   # player is far away: the swing hits nothing
-	assert_float(player.health).is_equal(100.0)
+	assert_float(player.health).is_equal(20.0)
 	attack.physics_update(0.5)
 	assert_array(requests).contains_exactly(&"Chase")
 

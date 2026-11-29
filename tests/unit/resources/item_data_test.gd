@@ -112,9 +112,27 @@ func test_fire_rate_multiplier_slower_shots_is_negative() -> void:
 	assert_array(lines).contains_exactly("-0.5 Fire Rate")
 
 
-func test_fire_rate_line_reports_max_when_interval_reaches_zero() -> void:
+func test_fire_rate_line_stops_at_the_fire_interval_limit() -> void:
+	# 0.8 s -> below zero, clamped to StatLimits.MIN_FIRE_INTERVAL, like the player's own stats
 	var item := Factory.item({"fire_rate_add": -1.0})
-	assert_array(item.get_stat_lines(Factory.weapon_stats(1.0, 0.8))).contains_exactly("Fire Rate MAX")
+	var expected := 1.0 / StatLimits.MIN_FIRE_INTERVAL - 1.0 / 0.8
+	assert_array(item.get_stat_lines(Factory.weapon_stats(1.0, 0.8))) \
+		.contains_exactly("+%s Fire Rate" % String.num(expected, 2))
+
+
+func test_dash_cooldown_lines(property: String, value: float, expected: String, test_parameters := [
+	["dash_cooldown_add", -0.2, "-0.2s Dash Cooldown"],
+	["dash_cooldown_add", 0.5, "+0.5s Dash Cooldown"],
+	["dash_cooldown_mult", 0.8, "Dash Cooldown x0.8"],
+]) -> void:
+	var item := Factory.item({property: value})
+	assert_array(item.get_stat_lines()).contains_exactly(expected)
+
+
+func test_item_without_dash_cooldown_changes_has_no_dash_cooldown_line() -> void:
+	var item := Factory.item({"dash_distance_add": 25.0})
+	for line in item.get_stat_lines():
+		assert_str(line).not_contains("Dash Cooldown")
 
 
 func test_fire_rate_line_without_base_weapon_is_generic() -> void:

@@ -207,6 +207,41 @@ func test_floor_transition_freezes_the_player_and_the_clock_until_it_ends() -> v
 	assert_float(generator.fade_rect.modulate.a).is_equal_approx(0.0, 0.001)
 
 
+func test_every_floor_starts_the_floor_countdown() -> void:
+	var generator := _generate(6)
+	assert_float(GameState.time_limit).is_equal(generator.floor_time_limit)
+	assert_float(GameState.time_left).is_equal(generator.floor_time_limit)
+	assert_bool(GameState.ending_reached).is_false()
+
+
+func test_next_floor_restarts_the_countdown() -> void:
+	GameState.run_active = true
+	var generator := _generate(7)
+	GameState.time_left = 3.0
+	GameState.reach_ending()   # also keeps the countdown from ending the run while waiting
+	GameState.advance_floor()
+	await _wait_for_transition(generator)
+	assert_bool(GameState.ending_reached).is_false()
+	assert_float(GameState.time_left).is_between(generator.floor_time_limit - 1.0, generator.floor_time_limit)
+
+
+func _is_ending_room(room: Node) -> bool:
+	return "is_ending_room" in room and room.is_ending_room
+
+
+func test_the_last_room_of_a_floor_is_the_ending_room() -> void:
+	var rooms := _rooms(_generate(6))
+	for i in rooms.size() - 1:
+		assert_bool(_is_ending_room(rooms[i])) \
+			.override_failure_message("%s is marked as the ending room" % rooms[i].scene_file_path).is_false()
+	var last: Node = rooms[rooms.size() - 1]
+	# rooms.gd sets the flag with set(), which does nothing on a room without room.gd,
+	# and only room.gd calls GameState.reach_ending() when the player walks in.
+	assert_bool(_is_ending_room(last)) \
+		.override_failure_message("%s has no is_ending_room (no room.gd), so reaching it never stops the floor countdown" % last.scene_file_path) \
+		.is_true()
+
+
 func test_floor_change_during_a_transition_is_ignored() -> void:
 	GameState.run_active = true
 	var generator := _generate(8)
