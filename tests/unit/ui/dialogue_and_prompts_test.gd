@@ -103,11 +103,37 @@ func test_a_new_line_cancels_a_pending_close() -> void:
 
 
 func test_text_grows_upward_from_its_anchor() -> void:
+	# Positioning uses the measured text_size, not the label's own size, which can be stale.
 	var text := _dialogue()
 	text.anchor = Vector2(0, -60)
 	text.show_line("Some words")
-	assert_float(text.position.y + text.size.y).is_equal_approx(-60.0, 0.5)
-	assert_float(text.position.x + text.size.x / 2.0).is_equal_approx(0.0, 0.5)
+	assert_float(text.text_size.y).is_greater(0.0)
+	assert_float(text.position.y + text.text_size.y).is_equal_approx(-60.0, 0.5)
+	assert_float(text.position.x + text.text_size.x / 2.0).is_equal_approx(0.0, 0.5)
+
+
+func test_height_is_corrected_after_the_label_lays_itself_out() -> void:
+	var text := _dialogue()
+	text.anchor = Vector2(0, -60)
+	text.show_line("Some words")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_float(text.text_size.y).is_equal_approx(text.get_minimum_size().y, 0.5)
+	assert_float(text.position.y + text.text_size.y).is_equal_approx(-60.0, 0.5)
+
+
+func test_a_late_height_correction_does_not_move_a_newer_line() -> void:
+	var text := _dialogue()
+	text.show_line("First line")
+	var first_serial: int = text.serial
+	text.show_line("Second")
+	await get_tree().process_frame   # the second line's own correction runs here
+	await get_tree().process_frame
+	text.text_size.y = 999.0   # a stale correction would overwrite this
+	var position_before := text.position
+	await text._refine_size(first_serial)
+	assert_float(text.text_size.y).is_equal(999.0)
+	assert_vector(text.position).is_equal(position_before)
 
 
 func test_long_lines_wrap_at_the_max_width() -> void:

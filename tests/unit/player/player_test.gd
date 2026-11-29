@@ -124,20 +124,66 @@ func test_weapon_bonuses_are_added_before_multipliers() -> void:
 	assert_float(weapon.shoot_range).is_equal_approx(650.0, 0.001)
 
 
-func test_items_stack_in_pickup_order() -> void:
+func test_all_flat_bonuses_are_added_before_all_multipliers() -> void:
 	var player := _spawn(null, Factory.weapon_stats(1.0))
-	player.add_item(Factory.item({"damage_add": 1.0}), true)    # (1 + 1) = 2
-	player.add_item(Factory.item({"damage_mult": 2.0}), true)   # 2 * 2 = 4
-	player.add_item(Factory.item({"damage_add": 1.0}), true)    # 4 + 1 = 5
-	assert_float(player.current_weapon_stats.damage).is_equal_approx(5.0, 0.0001)
+	player.add_item(Factory.item({"damage_add": 1.0}), true)
+	player.add_item(Factory.item({"damage_mult": 2.0}), true)
+	player.add_item(Factory.item({"damage_add": 1.0}), true)
+	# (1 + 1 + 1) * 2, whatever the pickup order
+	assert_float(player.current_weapon_stats.damage).is_equal_approx(6.0, 0.0001)
 
 
-func test_dash_distance_bonus_is_applied_once(
-		do_skip := true,
-		skip_reason := "KNOWN BUG: character.gd _recalculate_stats() adds dash_distance_add twice (lines 123 and 131)") -> void:
+func test_multipliers_from_several_items_multiply_together() -> void:
+	var player := _spawn(Factory.character_stats(10.0, 300.0))
+	player.add_item(Factory.item({"speed_mult": 1.5}), true)
+	player.add_item(Factory.item({"speed_add": 100.0, "speed_mult": 2.0}), true)
+	assert_float(player.current_stats.speed).is_equal_approx((300.0 + 100.0) * 1.5 * 2.0, 0.001)
+
+
+func test_dash_distance_bonus_is_applied_once() -> void:
 	var player := _spawn(Factory.character_stats(10.0, 300.0, 300.0))
 	player.add_item(Factory.item({"dash_distance_add": 25.0}), true)
 	assert_float(player.current_stats.dash_distance).is_equal_approx(325.0, 0.001)
+
+
+# --- Stat limits -------------------------------------------------------------------
+
+func test_max_health_stops_at_the_limit() -> void:
+	var player := _spawn(Factory.character_stats(20.0))
+	player.add_item(Factory.item({"max_health_add": 10.0}), true)
+	assert_float(player.current_stats.max_health).is_equal(StatLimits.MAX_HEALTH)
+	assert_float(player.health).is_equal(StatLimits.MAX_HEALTH)
+
+
+func test_health_up_at_the_limit_heals_nothing() -> void:
+	var player := _spawn(Factory.character_stats(StatLimits.MAX_HEALTH))
+	player.take_damage(3.0)
+	player.add_item(Factory.item({"max_health_add": 4.0}), true)
+	assert_float(player.current_stats.max_health).is_equal(StatLimits.MAX_HEALTH)
+	assert_float(player.health).is_equal(StatLimits.MAX_HEALTH - 3.0)
+
+
+func test_starting_max_health_above_the_limit_is_clamped() -> void:
+	var player := _spawn(Factory.character_stats(100.0))
+	assert_float(player.current_stats.max_health).is_equal(StatLimits.MAX_HEALTH)
+	assert_float(player.health).is_equal(StatLimits.MAX_HEALTH)
+
+
+func test_fire_interval_never_drops_below_the_limit() -> void:
+	var player := _spawn(null, Factory.weapon_stats(1.0, 0.5))
+	player.add_item(Factory.item({"fire_rate_add": -1.0}), true)
+	assert_float(player.current_weapon_stats.fire_rate).is_equal_approx(StatLimits.MIN_FIRE_INTERVAL, 0.0001)
+
+
+func test_starting_fire_interval_below_the_limit_is_clamped() -> void:
+	var player := _spawn(null, Factory.weapon_stats(1.0, 0.0))
+	assert_float(player.current_weapon_stats.fire_rate).is_equal_approx(StatLimits.MIN_FIRE_INTERVAL, 0.0001)
+
+
+func test_fire_interval_limit_matches_the_max_fire_rate_on_the_stats_screen() -> void:
+	# StatsUI caps the shown rate at MAX_FIRE_RATE shots per second, and StatLimits documents
+	# MIN_FIRE_INTERVAL as "0.2 s between shots". The weapon cooldown uses the interval directly.
+	assert_float(StatLimits.MIN_FIRE_INTERVAL).is_equal_approx(1.0 / StatLimits.MAX_FIRE_RATE, 0.0001)
 
 
 func test_more_max_health_also_heals_by_the_same_amount() -> void:

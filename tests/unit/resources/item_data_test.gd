@@ -112,9 +112,12 @@ func test_fire_rate_multiplier_slower_shots_is_negative() -> void:
 	assert_array(lines).contains_exactly("-0.5 Fire Rate")
 
 
-func test_fire_rate_line_reports_max_when_interval_reaches_zero() -> void:
+func test_fire_rate_line_stops_at_the_fire_interval_limit() -> void:
+	# 0.8 s -> below zero, clamped to StatLimits.MIN_FIRE_INTERVAL, like the player's own stats
 	var item := Factory.item({"fire_rate_add": -1.0})
-	assert_array(item.get_stat_lines(Factory.weapon_stats(1.0, 0.8))).contains_exactly("Fire Rate MAX")
+	var expected := 1.0 / StatLimits.MIN_FIRE_INTERVAL - 1.0 / 0.8
+	assert_array(item.get_stat_lines(Factory.weapon_stats(1.0, 0.8))) \
+		.contains_exactly("+%s Fire Rate" % String.num(expected, 2))
 
 
 func test_fire_rate_line_without_base_weapon_is_generic() -> void:

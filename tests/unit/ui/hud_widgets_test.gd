@@ -31,8 +31,8 @@ func _widget(script: GDScript) -> Control:
 
 # --- HealthUI ----------------------------------------------------------------------
 
-func _health_ui() -> HBoxContainer:
-	var ui: HBoxContainer = auto_free(HealthUI.new())
+func _health_ui() -> GridContainer:
+	var ui: GridContainer = auto_free(HealthUI.new())
 	ui.full_heart = Factory.texture()
 	ui.half_heart = Factory.texture()
 	ui.empty_heart = Factory.texture()
@@ -41,7 +41,7 @@ func _health_ui() -> HBoxContainer:
 	return ui
 
 
-func _hearts(ui: HBoxContainer) -> Array:
+func _hearts(ui: GridContainer) -> Array:
 	var result := []
 	for icon: TextureRect in ui.get_children():
 		if icon.texture == ui.full_heart:
@@ -88,6 +88,25 @@ func test_health_ui_without_player_stays_empty() -> void:
 	assert_int(ui.get_child_count()).is_zero()
 
 
+func test_hearts_wrap_to_a_new_row_after_hearts_per_row() -> void:
+	var ui := _health_ui()
+	assert_int(ui.columns).is_equal(ui.hearts_per_row)
+	assert_int(ui.hearts_per_row).is_equal(6)
+
+
+func test_hearts_never_exceed_the_heart_limit() -> void:
+	var ui := _health_ui()
+	var too_much := StatLimits.MAX_HEALTH + 6.0
+	ui._redraw(too_much, too_much)
+	assert_array(_hearts(ui)).has_size(StatLimits.MAX_HEARTS)
+
+
+func test_hearts_use_the_shared_heart_size() -> void:
+	var ui := _health_ui()
+	for icon: TextureRect in ui.get_children():
+		assert_vector(icon.custom_minimum_size).is_equal(UIStyle.HEART_SIZE)
+
+
 # --- StatsUI -----------------------------------------------------------------------
 
 func _stats_ui() -> VBoxContainer:
@@ -122,10 +141,10 @@ func test_stats_ui_updates_when_an_item_is_picked_up() -> void:
 	assert_str(ui.value_labels["special"].text).is_equal("26%")
 
 
-func test_stats_ui_shows_max_fire_rate_for_instant_shots() -> void:
+func test_stats_ui_shows_max_fire_rate_at_the_limit() -> void:
 	var ui := _stats_ui()
 	player.add_item(Factory.item({"fire_rate_add": -1.0}), true)
-	assert_str(ui.value_labels["fire_rate"].text).is_equal("MAX")
+	assert_str(ui.value_labels["fire_rate"].text).is_equal("%.2f MAX" % StatLimits.MAX_FIRE_RATE)
 
 
 # --- CurrencyUI --------------------------------------------------------------------

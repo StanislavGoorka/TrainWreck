@@ -159,6 +159,31 @@ func test_progress_survives_a_restart() -> void:
 	assert_int(int(second.dialogue_progress["Emil"])).is_equal(1)
 
 
+func test_reset_save_wipes_progress_and_restores_the_defaults() -> void:
+	var state := _new_game_state(_characters())
+	state.meta_currency = 25
+	state.unlocked_characters.append("ghost")
+	state.select_character("ghost")
+	state.unlocks = {"secret_door": true}
+	state.dialogue_progress = {"Emil": 1}
+	state.lifetime_stats["runs"] = 9
+	state.save_game()
+	var totals := []
+	state.meta_currency_changed.connect(func(amount: int) -> void: totals.append(amount))
+
+	state.reset_save()
+
+	assert_bool(FileAccess.file_exists(SAVE_PATH)).is_false()
+	assert_int(state.meta_currency).is_zero()
+	assert_dict(state.unlocks).is_empty()
+	assert_dict(state.dialogue_progress).is_empty()
+	assert_dict(state.lifetime_stats).is_equal({"runs": 0, "wins": 0, "deaths": 0, "abandoned": 0})
+	assert_array(state.unlocked_characters).contains_exactly("slinger")
+	assert_str(state.selected_id).is_equal("slinger")
+	assert_object(state.selected_character).is_same(state.characters["slinger"])
+	assert_array(totals).is_equal([0])
+
+
 func test_partial_lifetime_stats_keep_the_missing_counters() -> void:
 	write_user_file(SAVE_PATH, JSON.stringify({"lifetime_stats": {"wins": 4}}))
 	var state := _new_game_state()

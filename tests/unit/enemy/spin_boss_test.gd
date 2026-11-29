@@ -25,7 +25,7 @@ func before_test() -> void:
 	for state: State in machine.states.values():
 		state.transition_requested.connect(func(state_name: StringName, _msg := {}) -> void: requests.append(state_name))
 
-	player = auto_free(Factory.player(Factory.character_stats(100.0)))
+	player = auto_free(Factory.player(Factory.character_stats(20.0)))   # stays under StatLimits.MAX_HEALTH
 	add_child(player)
 	player.set_physics_process(false)
 	player.global_position = Vector2(1000, 0)
@@ -218,7 +218,7 @@ func test_spin_hits_the_player_only_once() -> void:
 	spin.physics_update(0.1)
 	spin.physics_update(0.1)
 	spin.physics_update(0.1)
-	assert_float(player.health).is_equal(100.0 - stats.spin_damage)
+	assert_float(player.health).is_equal(20.0 - stats.spin_damage)
 	assert_bool(spin.hit_landed).is_true()
 
 
