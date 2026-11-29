@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_jv7hq")
 max_health = 4.0
-speed = 300.0
+speed = 500.0
 attack_cooldown = 1.0
 metadata/_custom_type_script = "uid://cwdgy64sd0nvh"

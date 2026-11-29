@@ -33,7 +33,10 @@ func _ready() -> void:
 	center.add_child(box)
 
 	var title := Label.new()
-	title.text = "RUN COMPLETE" if won else "GAME OVER"
+	var title_text := "RUN COMPLETE" if won else "GAME OVER"
+	if not won and summary.get("reason", "") == "time":
+		title_text = "OUT OF TIME"
+	title.text = title_text
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 72)
 	box.add_child(title)
