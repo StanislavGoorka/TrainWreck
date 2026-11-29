@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://ilmbtqgqjjgp" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-hairyfairy-death-0-1.png" id="3_gjqry"]
 [ext_resource type="Texture2D" uid="uid://bwosurq4cfbct" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-hairyfairy-move-0-1.png" id="4_2nbup"]
 [ext_resource type="Texture2D" uid="uid://pnamjxo5bf61" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-ragefairy-hurt-0-1.png" id="5_gocm3"]
-[ext_resource type="Texture2D" uid="uid://cksqwrfnn8a3n" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-slayfairy-idle-0-1.png" id="6_xxhov"]
 [ext_resource type="Script" uid="uid://cc2ppbykur220" path="res://Test/Enemy/state_machine.gd" id="7_2osip"]
 [ext_resource type="Script" uid="uid://dcftjpjmeika" path="res://Test/Scripts/States/Walker/idle.gd" id="8_h7ll7"]
 [ext_resource type="Script" uid="uid://cgfyveyywsyjx" path="res://Test/Scripts/States/FlyingEnemy/FlyingChase.gd" id="9_xhk8e"]
@@ -75,25 +74,9 @@ region = Rect2(64, 0, 64, 64)
 atlas = ExtResource("5_gocm3")
 region = Rect2(128, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_vmcor"]
-atlas = ExtResource("6_xxhov")
+[sub_resource type="AtlasTexture" id="AtlasTexture_boin8"]
+atlas = ExtResource("4_2nbup")
 region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ox40m"]
-atlas = ExtResource("6_xxhov")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_xnouj"]
-atlas = ExtResource("6_xxhov")
-region = Rect2(128, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_yee4i"]
-atlas = ExtResource("6_xxhov")
-region = Rect2(192, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kl8w1"]
-atlas = ExtResource("6_xxhov")
-region = Rect2(256, 0, 64, 64)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_s1fef"]
 animations = [{
@@ -162,19 +145,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_vmcor")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_ox40m")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_xnouj")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_yee4i")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_kl8w1")
+"texture": SubResource("AtlasTexture_boin8")
 }],
 "loop": 1,
 "name": &"Idle",
@@ -192,8 +163,7 @@ stats = ExtResource("2_gjqry")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1902261154]
 sprite_frames = SubResource("SpriteFrames_s1fef")
-animation = &"Fly"
-frame_progress = 0.95702195
+animation = &"Idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=261057620]
 visible = false
