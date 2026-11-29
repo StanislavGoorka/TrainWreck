@@ -4,18 +4,14 @@
 [ext_resource type="Script" uid="uid://dkonnyjktxejm" path="res://Test/Scripts/Miscellaneous/Hub.gd" id="1_tj6og"]
 [ext_resource type="Texture2D" uid="uid://mrsest543xr6" path="res://Placeholders/Assets/Tilesets/[64x64] Dungeon Bricks Plain.png" id="1_wgovy"]
 [ext_resource type="Script" uid="uid://b7w8iiy3tejpg" path="res://Test/Scripts/NPCsAndInteractables/TrainDoor.gd" id="3_tj6og"]
-[ext_resource type="Script" uid="uid://gx7igrbwyur1" path="res://Test/Scripts/NPCsAndInteractables/NPC.gd" id="4_iqlcu"]
 [ext_resource type="Script" uid="uid://bai22cyrhldcb" path="res://Test/Scripts/Miscellaneous/Audio Related/MusicTrigger.gd" id="5_cv5q3"]
 [ext_resource type="Shader" uid="uid://fc4o0ad3p3qt" path="res://Test/Shaders/outline.gdshader" id="5_gv6i0"]
 [ext_resource type="Texture2D" uid="uid://c00udy8yndeom" path="res://Test/Assets/Tilesets/TILESET-door.png" id="5_iqlcu"]
 [ext_resource type="PackedScene" uid="uid://ch8udrp2yft2f" path="res://Placeholders/Scenes/Characters/character_1.tscn" id="6_gv6i0"]
-[ext_resource type="Texture2D" uid="uid://dntnr77kp20ef" path="res://Test/Assets/NPCs/SPRITE-npc.png" id="7_cv5q3"]
 [ext_resource type="Texture2D" uid="uid://dhwesmrbdvk7s" path="res://Test/Assets/UI Elements/Tiles (Black)/tile_0087.png" id="8_i77h5"]
 [ext_resource type="Theme" uid="uid://dxofomqg7r4s4" path="res://Test/Themes/menu_button_new.tres" id="9_ghkbb"]
-[ext_resource type="Resource" uid="uid://bxj8stw5thoju" path="res://Test/Scripts/Resource/DialogueResource/Emil.tres" id="10_fo36w"]
-[ext_resource type="AudioStream" uid="uid://oepydj8fq6do" path="res://Test/Assets/Audio/drop_002.ogg" id="11_u8pfa"]
+[ext_resource type="PackedScene" uid="uid://y65foaxh0ggw" path="res://Test/Scenes/NPCs/Emil.tscn" id="9_i77h5"]
 [ext_resource type="AudioStream" uid="uid://bi17kja3qa0n8" path="res://Placeholders/Assets/Audio/Among Ruins - Citizen Sleeper.mp3" id="12_ghkbb"]
-[ext_resource type="Theme" uid="uid://d365fbynytqx2" path="res://Test/Themes/BasicTextInGame.tres" id="12_u8pfa"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xn64k"]
 texture = ExtResource("1_wgovy")
@@ -93,31 +89,6 @@ shader_parameter/number_of_images = Vector2(1, 1)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_s1fef"]
 size = Vector2(112, 192)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_i77h5"]
-shader = ExtResource("5_gv6i0")
-shader_parameter/color = Color(0.16078432, 0.33333334, 1, 1)
-shader_parameter/width = 1.0
-shader_parameter/pattern = 2
-shader_parameter/inside = false
-shader_parameter/add_margins = true
-shader_parameter/number_of_images = Vector2(1, 1)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ghkbb"]
-shader = ExtResource("5_gv6i0")
-shader_parameter/color = Color(0.16078432, 0.33333334, 1, 1)
-shader_parameter/width = 1.0
-shader_parameter/pattern = 2
-shader_parameter/inside = false
-shader_parameter/add_margins = true
-shader_parameter/number_of_images = Vector2(1, 1)
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_cv5q3"]
-radius = 80.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_khhxn"]
-radius = 10.666687
-height = 42.666656
-
 [node name="Hub" type="Node2D" unique_id=852780597]
 script = ExtResource("1_tj6og")
 
@@ -157,37 +128,8 @@ frame = 3
 position = Vector2(-24, 0)
 shape = SubResource("RectangleShape2D_s1fef")
 
-[node name="Emil" type="Area2D" parent="Interactables" unique_id=831205387]
+[node name="Emil" parent="Interactables" unique_id=1407415905 instance=ExtResource("9_i77h5")]
 position = Vector2(1200, 256)
-scale = Vector2(1.5, 1.5)
-collision_mask = 2
-script = ExtResource("4_iqlcu")
-dialogue = ExtResource("10_fo36w")
-npc_name = "Emil"
-talk_sound = ExtResource("11_u8pfa")
-text_offset = Vector2(0, -48)
-prompt_text = "Talk To"
-prompt_icon = ExtResource("8_i77h5")
-prompt_theme = ExtResource("12_u8pfa")
-metadata/_custom_type_script = "uid://gx7igrbwyur1"
-
-[node name="Sprite2D2" type="Sprite2D" parent="Interactables/Emil" unique_id=1577445095]
-material = SubResource("ShaderMaterial_i77h5")
-texture = ExtResource("7_cv5q3")
-hframes = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="Interactables/Emil/Sprite2D2" unique_id=2126348714]
-material = SubResource("ShaderMaterial_ghkbb")
-texture = ExtResource("7_cv5q3")
-hframes = 4
-frame = 1
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Emil" unique_id=1709073192]
-shape = SubResource("CircleShape2D_cv5q3")
-
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="Interactables/Emil" unique_id=825923910]
-position = Vector2(0, 12)
-shape = SubResource("CapsuleShape2D_khhxn")
 
 [node name="MusicTrigger" type="Node" parent="." unique_id=643947256]
 script = ExtResource("5_cv5q3")

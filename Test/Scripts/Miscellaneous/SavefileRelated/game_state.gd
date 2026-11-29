@@ -37,6 +37,11 @@ var floor_time: float = 0.0
 var floor_times: Array[float] = []
 var clock_paused: bool = false
 
+signal time_expired
+
+var time_limit: float = 0.0     # 0 = no limit (the hub, test scenes)
+var time_left: float = 0.0
+var ending_reached: bool = false
 
 func _ready() -> void:
 	_load_characters()
@@ -105,7 +110,7 @@ func advance_floor() -> void:
 	current_floor += 1
 	floor_changed.emit(current_floor)
 
-func end_run(won: bool, abandoned: bool = false) -> void:
+func end_run(won: bool, abandoned: bool = false, reason: String = "") -> void:
 	if not run_active:
 		return   # also stops repeated death signals from firing this twice
 	run_active = false
@@ -125,6 +130,7 @@ func end_run(won: bool, abandoned: bool = false) -> void:
 		"items": player.inventory.size() if player else 0,
 		"run_time": run_time,
 		"floor_times": floor_times.duplicate(),
+		"reason": reason,
 	}
 	save_game()
 
@@ -144,9 +150,23 @@ func end_run(won: bool, abandoned: bool = false) -> void:
 		get_tree().root.add_child(screen)
 
 func _process(delta: float) -> void:
-	if run_active and not game_over and not clock_paused:
-		run_time += delta
-		floor_time += delta
+	if not run_active or game_over or clock_paused:
+		return
+	run_time += delta
+	floor_time += delta
+	if time_limit > 0.0 and not ending_reached:
+		time_left = maxf(time_left - delta, 0.0)
+		if time_left <= 0.0:
+			time_expired.emit()
+			end_run(false, false, "time")
+
+func start_floor_timer(seconds: float) -> void:
+	time_limit = seconds
+	time_left = seconds
+	ending_reached = false
+
+func reach_ending() -> void:
+	ending_reached = true   # the clock stops counting down. It resets on the next floor.
 
 func is_final_floor() -> bool:
 	return total_floors > 0 and current_floor >= total_floors

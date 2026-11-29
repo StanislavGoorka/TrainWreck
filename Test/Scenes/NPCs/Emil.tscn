@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://y65foaxh0ggw"]
+
+[ext_resource type="Script" uid="uid://gx7igrbwyur1" path="res://Test/Scripts/NPCsAndInteractables/NPC.gd" id="1_674al"]
+[ext_resource type="Resource" uid="uid://bxj8stw5thoju" path="res://Test/Scripts/Resource/DialogueResource/Emil.tres" id="2_neo7g"]
+[ext_resource type="AudioStream" uid="uid://oepydj8fq6do" path="res://Test/Assets/Audio/drop_002.ogg" id="3_ir7j2"]
+[ext_resource type="Texture2D" uid="uid://dhwesmrbdvk7s" path="res://Test/Assets/UI Elements/Tiles (Black)/tile_0087.png" id="4_4nxfc"]
+[ext_resource type="Theme" uid="uid://d365fbynytqx2" path="res://Test/Themes/BasicTextInGame.tres" id="5_5qubv"]
+[ext_resource type="Shader" uid="uid://fc4o0ad3p3qt" path="res://Test/Shaders/outline.gdshader" id="6_ugy4g"]
+[ext_resource type="Texture2D" uid="uid://dntnr77kp20ef" path="res://Test/Assets/NPCs/SPRITE-npc.png" id="7_jcoj3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i77h5"]
+shader = ExtResource("6_ugy4g")
+shader_parameter/color = Color(0.16078432, 0.33333334, 1, 1)
+shader_parameter/width = 1.0
+shader_parameter/pattern = 2
+shader_parameter/inside = false
+shader_parameter/add_margins = true
+shader_parameter/number_of_images = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ghkbb"]
+shader = ExtResource("6_ugy4g")
+shader_parameter/color = Color(0.16078432, 0.33333334, 1, 1)
+shader_parameter/width = 1.0
+shader_parameter/pattern = 2
+shader_parameter/inside = false
+shader_parameter/add_margins = true
+shader_parameter/number_of_images = Vector2(1, 1)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_cv5q3"]
+radius = 80.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_khhxn"]
+radius = 10.666687
+height = 42.666656
+
+[node name="Emil" type="Area2D" unique_id=1407415905]
+scale = Vector2(1.5, 1.5)
+collision_mask = 2
+script = ExtResource("1_674al")
+dialogue = ExtResource("2_neo7g")
+npc_name = "Emil"
+talk_sound = ExtResource("3_ir7j2")
+text_offset = Vector2(0, -48)
+prompt_text = "Talk To"
+prompt_icon = ExtResource("4_4nxfc")
+prompt_theme = ExtResource("5_5qubv")
+metadata/_custom_type_script = "uid://gx7igrbwyur1"
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1665947330]
+material = SubResource("ShaderMaterial_i77h5")
+texture = ExtResource("7_jcoj3")
+hframes = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="Sprite2D2" unique_id=205490570]
+material = SubResource("ShaderMaterial_ghkbb")
+texture = ExtResource("7_jcoj3")
+hframes = 4
+frame = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=521759263]
+shape = SubResource("CircleShape2D_cv5q3")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=796054910]
+position = Vector2(0, 12)
+shape = SubResource("CapsuleShape2D_khhxn")

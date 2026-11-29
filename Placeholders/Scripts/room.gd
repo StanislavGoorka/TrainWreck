@@ -9,6 +9,7 @@ extends Node2D
 @onready var top_boundary: Node2D = $Top
 @onready var bottom_boundary: Node2D = $Bottom
 
+var is_ending_room := false
 var locked: bool = false
 var spawned: bool = false
 var alive_enemies: Array[Node] = []
@@ -126,6 +127,8 @@ func _on_player_detector_body_entered(body: CharacterBody2D) -> void:
 	if not body.is_in_group("Players"):
 		return
 	_apply_camera_limits(body)
+	if is_ending_room:
+		GameState.reach_ending()
 
 	var room_file := scene_file_path.get_file()
 	print("[Room] ", room_file, " entered | spawned=", spawned, " | spawn points=", _get_spawn_points().size())

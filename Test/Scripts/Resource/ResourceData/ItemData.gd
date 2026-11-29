@@ -39,6 +39,8 @@ enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
 @export var dash_distance_add: float = 0.0
 @export var luck_add: float = 0.0
 @export var special_chance_add: float = 0.0
+@export var dash_cooldown_add: float = 0.0     # negative = a shorter cooldown
+@export var dash_cooldown_mult: float = 1.0    # below 1.0 = a shorter cooldown
 
 @export_group("Character — Multipliers")
 @export var speed_mult: float = 1.0
@@ -106,6 +108,10 @@ func get_stat_lines(base_weapon: WeaponStats = null) -> Array[String]:
 	if status_effect != StatusEffect.Type.NONE:
 		var chance_text := "" if status_chance >= 100.0 else "%s%% chance: " % String.num(status_chance, 1)
 		lines.append("%sShots apply %s x%d" % [chance_text, StatusEffect.display_name(status_effect), status_stacks_per_hit])
+	if dash_cooldown_add != 0.0:
+		lines.append("%ss Dash Cooldown" % _signed(dash_cooldown_add))
+	if dash_cooldown_mult != 1.0:
+		lines.append("Dash Cooldown x%s" % String.num(dash_cooldown_mult, 2))
 	return lines
 
 static func _signed(value: float) -> String:

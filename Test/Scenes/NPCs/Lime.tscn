@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://bpq21igq6e0qv"]
+
+[ext_resource type="Script" uid="uid://gx7igrbwyur1" path="res://Test/Scripts/NPCsAndInteractables/NPC.gd" id="1_efed5"]
+[ext_resource type="Resource" uid="uid://dt7blt2kvah0d" path="res://Test/Scripts/Resource/DialogueResource/Lime.tres" id="2_bua0e"]
+[ext_resource type="AudioStream" uid="uid://oepydj8fq6do" path="res://Test/Assets/Audio/drop_002.ogg" id="3_nhnyk"]
+[ext_resource type="Texture2D" uid="uid://dhwesmrbdvk7s" path="res://Test/Assets/UI Elements/Tiles (Black)/tile_0087.png" id="4_8ru63"]
+[ext_resource type="Texture2D" uid="uid://dntnr77kp20ef" path="res://Test/Assets/NPCs/SPRITE-npc.png" id="5_o3ot8"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_s1fef"]
+radius = 17.0
+height = 34.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_khhxn"]
+radius = 129.98846
+
+[node name="Lime" type="Area2D" unique_id=1611369066]
+script = ExtResource("1_efed5")
+dialogue = ExtResource("2_bua0e")
+talk_sound = ExtResource("3_nhnyk")
+prompt_text = "Talk To"
+prompt_icon = ExtResource("4_8ru63")
+metadata/_custom_type_script = "uid://gx7igrbwyur1"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1114706830]
+texture = ExtResource("5_o3ot8")
+hframes = 4
+frame = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Sprite2D" unique_id=73525094]
+texture = ExtResource("5_o3ot8")
+hframes = 4
+frame = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1072431737]
+position = Vector2(0, 16)
+shape = SubResource("CapsuleShape2D_s1fef")
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="." unique_id=537956445]
+position = Vector2(1, 16)
+shape = SubResource("CircleShape2D_khhxn")

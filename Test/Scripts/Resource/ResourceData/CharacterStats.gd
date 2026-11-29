@@ -7,3 +7,4 @@ extends Resource
 @export var dash_distance: float = 300.0
 @export var luck: float = 1.0
 @export var special_chance: float = 0.0
+@export var dash_cooldown: float = 1.0

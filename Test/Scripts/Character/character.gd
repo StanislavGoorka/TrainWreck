@@ -8,10 +8,9 @@ signal keys_changed(new_amount: int)
 signal health_changed(current: float, max: float)
 signal stats_changed
 
-var status_items: Array[ItemData] = []
-
 @export var stats: CharacterStats
 @export var weapon_stats: WeaponStats
+@export var item_pickup_lock_time: float = 1.0
 
 var base_stats: CharacterStats
 var base_weapon_stats: WeaponStats
@@ -21,19 +20,22 @@ var current_weapon_stats: WeaponStats
 var health: float
 var inventory: Array[ItemData] = []
 var active_effects: Array[StringName] = []
+var status_items: Array[ItemData] = []
 var currency: int = 0
 var keys: int = 0
 var bombs: int = 0
+
 var last_move_direction: Vector2 = Vector2.RIGHT
 var invulnerable: bool = false
-var dash_cooldown_remaining: float = 0.0
-@export var item_pickup_lock_time: float = 1.0
-var shoot_lock_remaining: float = 0.0
 var is_dead: bool = false
+var dash_cooldown_remaining: float = 0.0
+var shoot_lock_remaining: float = 0.0
 
 const DAMAGE_TICK_RATE: float = 2.5
 
 @onready var hurtbox: Area2D = %HurtBox
+
+# --- Setup ---------------------------------------------------------------
 
 func _ready() -> void:
 	died.connect(_on_died)
@@ -51,8 +53,9 @@ func _setup_stats() -> void:
 	active_effects.clear()
 	status_items.clear()
 
-	# A starting value above a limit is clamped before the first pickup.
+	# A starting value beyond a limit is clamped before the first pickup.
 	current_stats.max_health = minf(current_stats.max_health, StatLimits.MAX_HEALTH)
+	current_stats.dash_cooldown = maxf(current_stats.dash_cooldown, StatLimits.MIN_DASH_COOLDOWN)
 	current_weapon_stats.fire_rate = maxf(current_weapon_stats.fire_rate, StatLimits.MIN_FIRE_INTERVAL)
 
 	health = current_stats.max_health
@@ -70,17 +73,7 @@ func apply_character(def: CharacterDefinition) -> void:
 	for item in def.starting_items:
 		add_item(item, true)
 
-func add_item(item: ItemData, silent: bool = false) -> void:
-	inventory.append(item)
-	if item.special_effect != &"" and not active_effects.has(item.special_effect):
-		active_effects.append(item.special_effect)
-	_recalculate_stats()
-	if not silent:
-		shoot_lock_remaining = item_pickup_lock_time
-		item_picked_up.emit(item)
-
-func _on_died() -> void:
-	GameState.end_run(false)
+# --- Per-frame timers ----------------------------------------------------
 
 func _physics_process(delta: float) -> void:
 	if dash_cooldown_remaining > 0.0:
@@ -89,14 +82,25 @@ func _physics_process(delta: float) -> void:
 		shoot_lock_remaining = maxf(shoot_lock_remaining - delta, 0.0)
 	_process_hurtbox_damage(delta)
 
+# --- Dash and shooting availability --------------------------------------
+
 func can_dash() -> bool:
 	return dash_cooldown_remaining <= 0.0
+
+func start_dash_cooldown() -> void:
+	dash_cooldown_remaining = current_stats.dash_cooldown
+
+# 1.0 right after a dash, shrinking to 0.0 when the dash is ready again (read by DashBar).
+func dash_cooldown_ratio() -> float:
+	var total: float = current_stats.dash_cooldown
+	if total <= 0.0:
+		return 0.0
+	return clampf(dash_cooldown_remaining / total, 0.0, 1.0)
 
 func can_shoot() -> bool:
 	return shoot_lock_remaining <= 0.0
 
-func start_dash_cooldown() -> void:
-	dash_cooldown_remaining = current_stats.dash_cooldown
+# --- Damage --------------------------------------------------------------
 
 func _process_hurtbox_damage(delta: float) -> void:
 	var overlapping_enemies := hurtbox.get_overlapping_bodies().filter(
@@ -115,6 +119,20 @@ func take_damage(amount: float) -> void:
 		is_dead = true
 		died.emit()
 
+func _on_died() -> void:
+	GameState.end_run(false)
+
+# --- Items and stats -----------------------------------------------------
+
+func add_item(item: ItemData, silent: bool = false) -> void:
+	inventory.append(item)
+	if item.special_effect != &"" and not active_effects.has(item.special_effect):
+		active_effects.append(item.special_effect)
+	_recalculate_stats()
+	if not silent:
+		shoot_lock_remaining = item_pickup_lock_time
+		item_picked_up.emit(item)
+
 func _recalculate_stats() -> void:
 	var old_max := current_stats.max_health
 
@@ -127,6 +145,8 @@ func _recalculate_stats() -> void:
 	var speed_flat := 0.0
 	var speed_mult := 1.0
 	var dash_flat := 0.0
+	var cooldown_flat := 0.0
+	var cooldown_mult := 1.0
 	var luck_flat := 0.0
 	var special_flat := 0.0
 	var damage_flat := 0.0
@@ -142,6 +162,8 @@ func _recalculate_stats() -> void:
 		speed_flat += item.speed_add
 		speed_mult *= item.speed_mult
 		dash_flat += item.dash_distance_add
+		cooldown_flat += item.dash_cooldown_add
+		cooldown_mult *= item.dash_cooldown_mult
 		luck_flat += item.luck_add
 		special_flat += item.special_chance_add
 		damage_flat += item.damage_add
@@ -158,6 +180,7 @@ func _recalculate_stats() -> void:
 	current_stats.max_health = minf(base_stats.max_health + health_flat, StatLimits.MAX_HEALTH)
 	current_stats.speed = (base_stats.speed + speed_flat) * speed_mult
 	current_stats.dash_distance = base_stats.dash_distance + dash_flat
+	current_stats.dash_cooldown = maxf((base_stats.dash_cooldown + cooldown_flat) * cooldown_mult, StatLimits.MIN_DASH_COOLDOWN)
 	current_stats.luck = base_stats.luck + luck_flat
 	current_stats.special_chance = base_stats.special_chance + special_flat
 
@@ -179,6 +202,8 @@ func roll_bullet_statuses() -> Dictionary:
 		if randf() * 100.0 < item.status_chance:
 			result[item.status_effect] = result.get(item.status_effect, 0) + item.status_stacks_per_hit
 	return result
+
+# --- Pickups -------------------------------------------------------------
 
 func add_pickup(pickup: PickupData) -> void:
 	match pickup.type:

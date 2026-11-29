@@ -14,6 +14,7 @@ var END_ROOMS: Array = []
 var SPECIAL_ROOMS: Array = []
 var BOSS_ROOMS: Array = []
 
+@export var floor_time_limit: float = 300.0   # seconds per floor (300 = 05:00)
 @export var num_levels: int = 7   # rooms on FLOOR 1. Every later floor has one room less.
 var generation_seed: int = 0
 
@@ -71,6 +72,7 @@ func _spawn_floor(floor_number: int) -> void:
 	var count: int = _floor_room_count(floor_number)
 	var boss_index: int = count - 2
 	print("🚂 Floor %d: %d rooms" % [floor_number, count])
+	GameState.start_floor_timer(floor_time_limit)
 
 	# One slot for the special room: anywhere except the start, the boss and the end.
 	var special_index := -1
@@ -97,6 +99,8 @@ func _spawn_floor(floor_number: int) -> void:
 			room_scene = INTERMEDIATE_ROOMS[randi() % INTERMEDIATE_ROOMS.size()]
 
 		var room: Node2D = room_scene.instantiate()
+		if i == count - 1:
+			room.set("is_ending_room", true)
 		add_child(room)
 
 		var left_door = room.get_node_or_null("Connector/Left")
