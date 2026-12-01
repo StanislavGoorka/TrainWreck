@@ -141,13 +141,23 @@ func test_enemy_stats_are_playable() -> void:
 		assert_float(stats.attack_cooldown).override_failure_message(where).is_greater(0.0)
 
 
-func test_bosses_have_names_and_a_valid_spin_cycle() -> void:
+func test_bosses_have_names_and_a_valid_attack_cycle() -> void:
 	for stats: Resource in _resources_in(BOSS_FOLDER):
-		assert_object(stats).is_instanceof(BossStats)
-		assert_str(stats.boss_name).is_not_empty()
+		var where := stats.resource_path
+		assert_object(stats).override_failure_message(where).is_instanceof(BossStats)
+		assert_str(stats.boss_name).override_failure_message(where).is_not_empty()
 		if stats is SpinBossStats:
 			for property in ["spin_trigger_range", "spin_windup", "spin_duration", "spin_recovery", "spin_cooldown"]:
-				assert_float(stats.get(property)).override_failure_message(property).is_greater(0.0)
+				assert_float(stats.get(property)).override_failure_message("%s: %s" % [where, property]).is_greater(0.0)
+		if stats is DirectionalSpinBossStats:
+			for property in ["attack_trigger_range", "attack_radius", "attack_damage", "windup_time", "attack_time"]:
+				assert_float(stats.get(property)).override_failure_message("%s: %s" % [where, property]).is_greater(0.0)
+			assert_float(stats.recovery_time).override_failure_message(where + ": recovery_time").is_greater_equal(0.0)
+			assert_float(stats.attack_arc_degrees).override_failure_message(where + ": attack_arc_degrees").is_between(30.0, 360.0)
+			assert_float(stats.damage_start).override_failure_message(where + ": damage window").is_less_equal(stats.damage_end)
+			# An attack started at the edge of the trigger range must be able to reach the player.
+			assert_float(stats.attack_radius).override_failure_message(where + ": attack_radius is shorter than attack_trigger_range") \
+				.is_greater_equal(stats.attack_trigger_range)
 
 
 func test_summoner_bosses_have_playable_waves() -> void:
