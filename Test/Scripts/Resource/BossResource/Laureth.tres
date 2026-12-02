@@ -4,6 +4,8 @@
 
 [resource]
 script = ExtResource("1_r8rxl")
+attack_trigger_range = 250.0
+attack_radius = 260.0
 show_attack_area = true
 boss_name = "Laureth"
 max_health = 100.0
