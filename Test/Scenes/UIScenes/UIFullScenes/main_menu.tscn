@@ -51,8 +51,9 @@ alignment = 1
 [node name="Label" type="Label" parent="HBoxContainer" unique_id=743540966]
 layout_mode = 2
 theme = ExtResource("2_pwgb3")
-text = " Train
-Wreck"
+text = "One Way
+Ticket"
+horizontal_alignment = 1
 
 [node name="Label2" type="Label" parent="HBoxContainer" unique_id=828680031]
 layout_mode = 2
