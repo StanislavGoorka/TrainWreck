@@ -11,7 +11,7 @@ size = Vector2(1616.8423, 365.02634)
 size = Vector2(1616.8422, 404.21057)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_khhxn"]
-size = Vector2(1549.4736, 134.73682)
+size = Vector2(1616.842, 134.73682)
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_s1fef"]
 
@@ -73,7 +73,7 @@ position = Vector2(33.684204, 269.4737)
 shape = SubResource("RectangleShape2D_s1fef")
 
 [node name="CollisionShape2D3" type="CollisionShape2D" parent="PlayerDetector" unique_id=497404005]
-position = Vector2(33.684204, 0)
+position = Vector2(33.684143, 0)
 shape = SubResource("RectangleShape2D_khhxn")
 
 [node name="Connector" type="Node2D" parent="." unique_id=1674892636]

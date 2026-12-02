@@ -7,9 +7,12 @@ var statuses: Dictionary = {}
 @export var lifetime: float = 3.0
 
 @export var status_scale: float = 1.3
+var knockback: float = 0.0
+var travel_dir := Vector2.RIGHT   # the direction the bullet was fired in
 
 func _ready() -> void:
 	velocity = Vector2.RIGHT.rotated(rotation) * speed
+	travel_dir = Vector2.RIGHT.rotated(rotation)
 	var timer := get_tree().create_timer(lifetime)
 	timer.timeout.connect(queue_free)
 	if not statuses.is_empty():
@@ -49,6 +52,8 @@ func _physics_process(_delta: float) -> void:
 func _on_hit(collider: Node) -> void:
 	if collider.is_in_group("Enemies") and collider.has_method("take_damage"):
 		collider.take_damage(damage)
+		if knockback > 0.0 and collider.has_method("apply_knockback"):
+			collider.apply_knockback(travel_dir, knockback)
 		if not statuses.is_empty() and collider.has_method("apply_statuses"):
 			collider.apply_statuses(statuses)   # applied after the damage, so Bleed counts on the next hit
 	queue_free()

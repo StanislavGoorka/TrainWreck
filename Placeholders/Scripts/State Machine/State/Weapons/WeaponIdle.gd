@@ -13,10 +13,12 @@ func _shoot() -> void:
 	var player := aim.get_parent() as Player
 	var stats := player.current_weapon_stats
 
+	
 	var bullet := BULLET.instantiate()
 	%Arrow.play("Shot")
 	aim.call("recoil")   # gun kick
 
+	bullet.knockback = stats.knockback
 	bullet.global_position = %ShootingPoint.global_position
 	bullet.rotation = %ShootingPoint.global_rotation
 	bullet.damage = stats.damage

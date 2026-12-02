@@ -26,6 +26,14 @@ var is_frozen: bool = false
 @export var waypoint_reach: float = 24.0
 @export var debug_navigation: bool = false   # prints one line a second and draws the path
 
+@export_group("Knockback")
+@export var knockback_decay: float = 2000.0   # how fast the push slows down, px/s per second
+@export var stagger_time: float = 0.05        # seconds the AI is paused after a hit
+
+var knockback_velocity := Vector2.ZERO
+var _stagger_left := 0.0
+
+
 var _nav: RoomNav
 var _path := PackedVector2Array()
 var _path_index := 0
@@ -37,6 +45,43 @@ var _shape_offset := Vector2.ZERO
 var _radius := 20.0
 var _mode := ""
 var _debug_left := 0.0
+
+# Overridden by bosses that should only be pushed at certain times.
+func knockback_allowed() -> bool:
+	return not is_dead and not is_frozen
+
+func apply_knockback(direction: Vector2, force: float) -> void:
+	if stats == null or direction == Vector2.ZERO or not knockback_allowed():
+		return
+	var resistance := clampf(stats.knockback_resistance, 0.0, 1.0)
+	var power: float = force * (1.0 - resistance)
+	if power < 20.0:
+		return   # too small to notice, so a resistant enemy isn't nudged at all
+	knockback_velocity = direction.normalized() * power
+	if resistance < 0.5 and stagger_time > 0.0:
+		_stagger_left = stagger_time
+		_set_ai_paused(true)
+
+func _set_ai_paused(paused: bool) -> void:
+	for node_name in ["StateMachine", "EnemyAim"]:
+		var node := get_node_or_null(node_name)
+		if node:
+			node.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
+
+func _physics_process(delta: float) -> void:
+	if is_dead:
+		return
+	if _stagger_left > 0.0:
+		_stagger_left -= delta
+		if _stagger_left <= 0.0 and not is_frozen:
+			_set_ai_paused(false)   # a frozen enemy stays paused until it thaws
+
+	if knockback_velocity != Vector2.ZERO:
+		# move_and_collide uses the enemy's own mask, so a push can't carry it through walls.
+		var collision := move_and_collide(knockback_velocity * delta)
+		if collision:
+			knockback_velocity = knockback_velocity.slide(collision.get_normal())
+		knockback_velocity = knockback_velocity.move_toward(Vector2.ZERO, knockback_decay * delta)
 
 # What blocks this enemy is whatever it collides with, minus the bodies of the player and other enemies.
 func nav_mask() -> int:
