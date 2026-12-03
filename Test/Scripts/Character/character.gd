@@ -45,14 +45,11 @@ const HIT_DAMAGE: float = 1.0
 # --- Setup ---------------------------------------------------------------
 
 func _ready() -> void:
-	print("[Player] script: ", get_script().resource_path, " | monitoring: ", hurtbox.monitoring)
-	hurtbox.body_entered.connect(func(b): print("[HurtBox] body_entered: ", b.name, " groups: ", b.get_groups()))
 	died.connect(_on_died)
 	if GameState.selected_character:
 		apply_character(GameState.selected_character)
 	else:
 		_setup_stats()   # no character chosen (test scenes): use the Inspector's stats
-	print("[HurtBox] mask: ", hurtbox.collision_mask, " | monitoring: ", hurtbox.monitoring, " | shape disabled: ", hurtbox.get_child(0).disabled if hurtbox.get_child(0) is CollisionShape2D else "no shape child")
 
 func _setup_stats() -> void:
 	base_stats = stats
@@ -139,7 +136,7 @@ func take_damage(amount: float) -> void:
 		return
 	health -= amount
 	health_changed.emit(health, current_stats.max_health)
-	if health <= 1:
+	if health <= 0.5:
 		is_dead = true
 		died.emit()
 	else:
