@@ -32,10 +32,10 @@ func set_screen_position():
 
 	global_position = Vector2(room_x, room_y)
 
-func _draw():
-	# Debug frame to show where is camera
-	var rel_x = player_node.global_position.x - ROOM_ORIGIN.x
-	var rel_y = player_node.global_position.y - ROOM_ORIGIN.y
-	var room_left = ROOM_ORIGIN.x + floor(rel_x / ROOM_WIDTH) * ROOM_WIDTH
-	var room_top = ROOM_ORIGIN.y + floor(rel_y / ROOM_HEIGHT) * ROOM_HEIGHT
-	draw_rect(Rect2(Vector2(room_left, room_top) - global_position, Vector2(ROOM_WIDTH, ROOM_HEIGHT)), Color.RED, false, 4.0)
+#func _draw():
+	## Debug frame to show where is camera
+	#var rel_x = player_node.global_position.x - ROOM_ORIGIN.x
+	#var rel_y = player_node.global_position.y - ROOM_ORIGIN.y
+	#var room_left = ROOM_ORIGIN.x + floor(rel_x / ROOM_WIDTH) * ROOM_WIDTH
+	#var room_top = ROOM_ORIGIN.y + floor(rel_y / ROOM_HEIGHT) * ROOM_HEIGHT
+	#draw_rect(Rect2(Vector2(room_left, room_top) - global_position, Vector2(ROOM_WIDTH, ROOM_HEIGHT)), Color.RED, false, 4.0)

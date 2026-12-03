@@ -199,7 +199,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"SpinAttackDown",
-"speed": 5.0
+"speed": 2.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -207,7 +207,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"SpinAttackLeft",
-"speed": 5.0
+"speed": 2.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -215,7 +215,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"SpinAttackRight",
-"speed": 5.0
+"speed": 2.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -223,7 +223,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"SpinAttackUp",
-"speed": 5.0
+"speed": 2.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -237,7 +237,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"WindUpDown",
-"speed": 5.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -251,7 +251,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"WindUpLeft",
-"speed": 3.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -265,7 +265,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"WindUpRight",
-"speed": 5.0
+"speed": 15.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -279,7 +279,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"WindUpUp",
-"speed": 5.0
+"speed": 15.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4milh"]
@@ -294,7 +294,7 @@ stats = ExtResource("2_sdx0o")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1754313837]
 sprite_frames = SubResource("SpriteFrames_6oee7")
-animation = &"Idle"
+animation = &"WindUpUp"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=434637230]
 shape = SubResource("CapsuleShape2D_4milh")

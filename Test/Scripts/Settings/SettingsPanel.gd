@@ -24,12 +24,12 @@ func _ready() -> void:
 	content.add_theme_constant_override("separation", UIStyle.SPACING)
 	add_child(content)
 
-	if show_graphics:
-		_add_header("Graphics")
-		fullscreen_check = CheckButton.new()
-		fullscreen_check.text = "Fullscreen"
-		fullscreen_check.toggled.connect(GameSettings.set_fullscreen)
-		content.add_child(fullscreen_check)
+	#if show_graphics:
+		#_add_header("Graphics")
+		#fullscreen_check = CheckButton.new()
+		#fullscreen_check.text = "Fullscreen"
+		#fullscreen_check.toggled.connect(GameSettings.set_fullscreen)
+		#content.add_child(fullscreen_check)
 
 	if show_audio:
 		_add_header("Audio")

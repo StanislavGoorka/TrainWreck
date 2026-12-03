@@ -6,8 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bwosurq4cfbct" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-hairyfairy-move-0-1.png" id="4_2nbup"]
 [ext_resource type="Texture2D" uid="uid://pnamjxo5bf61" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-ragefairy-hurt-0-1.png" id="5_gocm3"]
 [ext_resource type="Script" uid="uid://cc2ppbykur220" path="res://Test/Enemy/state_machine.gd" id="7_2osip"]
+[ext_resource type="Script" uid="uid://bl5iv30su5dmu" path="res://Test/Scripts/States/Walker/chase.gd" id="8_boin8"]
 [ext_resource type="Script" uid="uid://dcftjpjmeika" path="res://Test/Scripts/States/Walker/idle.gd" id="8_h7ll7"]
-[ext_resource type="Script" uid="uid://cgfyveyywsyjx" path="res://Test/Scripts/States/FlyingEnemy/FlyingChase.gd" id="9_xhk8e"]
 [ext_resource type="Script" uid="uid://ch4skdnl70o42" path="res://Test/Scripts/States/Walker/death.gd" id="10_coaqw"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_5a7t0"]
@@ -179,7 +179,7 @@ script = ExtResource("8_h7ll7")
 metadata/_custom_type_script = "uid://bl77pnr08a6od"
 
 [node name="Chase" type="Node" parent="StateMachine" unique_id=558416106]
-script = ExtResource("9_xhk8e")
+script = ExtResource("8_boin8")
 metadata/_custom_type_script = "uid://bl77pnr08a6od"
 
 [node name="Dead" type="Node" parent="StateMachine" unique_id=1509096207]

@@ -4,11 +4,15 @@
 
 [resource]
 script = ExtResource("1_r8rxl")
-attack_trigger_range = 250.0
+attack_trigger_range = 290.0
 attack_radius = 260.0
+recovery_time = 0.2
+windup_time = 0.1
+attack_time = 0.2
 show_attack_area = true
 boss_name = "Laureth"
-max_health = 100.0
+max_health = 120.0
 speed = 380.0
+attack_cooldown = 0.1
 status_immunities = 8
 metadata/_custom_type_script = "uid://87s1uls37ewc"

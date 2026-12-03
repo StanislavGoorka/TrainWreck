@@ -14,23 +14,23 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)   # a missing file just leaves the defaults
-	fullscreen = bool(cfg.get_value("graphics", "fullscreen", false))
-	_apply_fullscreen()
+	#fullscreen = bool(cfg.get_value("graphics", "fullscreen", false))
+	#_apply_fullscreen()
 
-func set_fullscreen(on: bool) -> void:
-	fullscreen = on
-	_apply_fullscreen()
-	save_settings()
+#func set_fullscreen(on: bool) -> void:
+	#fullscreen = on
+	#_apply_fullscreen()
+	#save_settings()
 
 # Reads the real window state, so toggling it outside the game (Alt+Enter) stays in sync.
-func is_fullscreen() -> bool:
-	var mode := DisplayServer.window_get_mode()
-	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
-
-func _apply_fullscreen() -> void:
-	DisplayServer.window_set_mode(
-		DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
-	)
+#func is_fullscreen() -> bool:
+	#var mode := DisplayServer.window_get_mode()
+	#return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+#
+#func _apply_fullscreen() -> void:
+	#DisplayServer.window_set_mode(
+		#DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	#)
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
