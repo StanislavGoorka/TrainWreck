@@ -1,11 +1,15 @@
 extends State
 
-@export var acceleration: float = 500.0   # lower = more ice-like sliding
-@export var animation: StringName = &"Fly"
+@export var attack_range: float = 40.0     # distance at which the enemy stops and attacks
+@export var attack_cooldown: float = 1.0   # seconds of chasing before it can attack again
+
+var _cooldown := 0.0
 
 func enter(_msg := {}) -> void:
-	print("[Chase] ", actor.name, " entered Chase, has get_chase_direction: ", actor.has_method("get_chase_direction"))
-	actor.get_node("AnimatedSprite2D").play(animation)
+	actor.get_node("AnimatedSprite2D").play("Chase")
+
+func exit() -> void:
+	_cooldown = attack_cooldown   # starts counting once the enemy leaves Chase to attack
 
 func physics_update(delta: float) -> void:
 	var target: Node2D = actor.target
@@ -13,11 +17,12 @@ func physics_update(delta: float) -> void:
 		transition_requested.emit(&"Idle")
 		return
 
-	# Steer toward the way around, instead of snapping to full speed, so it still slides like on ice.
-	var dir: Vector2 = actor.get_chase_direction(target.global_position, delta)
-	var desired: Vector2 = dir * actor.stats.speed * actor.speed_mult
-	actor.velocity = actor.velocity.move_toward(desired, acceleration * delta)
-	actor.move_and_slide()
+	_cooldown = maxf(_cooldown - delta, 0.0)
 
-	if absf(actor.velocity.x) > 5.0:
-		actor.face_direction(actor.velocity.x)
+	var dir: Vector2 = actor.get_chase_direction(target.global_position, delta)
+	actor.velocity = dir * actor.stats.speed * actor.speed_mult
+	actor.move_and_slide()
+	actor.face_direction(dir.x)
+
+	if _cooldown <= 0.0 and actor.global_position.distance_to(target.global_position) <= attack_range:
+		transition_requested.emit(&"Attack")

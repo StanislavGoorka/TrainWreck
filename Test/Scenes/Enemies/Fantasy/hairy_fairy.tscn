@@ -10,26 +10,6 @@
 [ext_resource type="Script" uid="uid://dcftjpjmeika" path="res://Test/Scripts/States/Walker/idle.gd" id="8_h7ll7"]
 [ext_resource type="Script" uid="uid://ch4skdnl70o42" path="res://Test/Scripts/States/Walker/death.gd" id="10_coaqw"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_5a7t0"]
-atlas = ExtResource("3_gjqry")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_gocm3"]
-atlas = ExtResource("3_gjqry")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_4fioo"]
-atlas = ExtResource("3_gjqry")
-region = Rect2(128, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_2osip"]
-atlas = ExtResource("3_gjqry")
-region = Rect2(192, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_h7ll7"]
-atlas = ExtResource("3_gjqry")
-region = Rect2(256, 0, 64, 64)
-
 [sub_resource type="AtlasTexture" id="AtlasTexture_gjqry"]
 atlas = ExtResource("4_2nbup")
 region = Rect2(0, 0, 64, 64)
@@ -62,6 +42,26 @@ region = Rect2(384, 0, 64, 64)
 atlas = ExtResource("4_2nbup")
 region = Rect2(448, 0, 64, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_5a7t0"]
+atlas = ExtResource("3_gjqry")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gocm3"]
+atlas = ExtResource("3_gjqry")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4fioo"]
+atlas = ExtResource("3_gjqry")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2osip"]
+atlas = ExtResource("3_gjqry")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h7ll7"]
+atlas = ExtResource("3_gjqry")
+region = Rect2(256, 0, 64, 64)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_trxjx"]
 atlas = ExtResource("5_gocm3")
 region = Rect2(0, 0, 64, 64)
@@ -80,26 +80,6 @@ region = Rect2(0, 0, 64, 64)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_s1fef"]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_5a7t0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_gocm3")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_4fioo")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_2osip")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_h7ll7")
-}],
-"loop": 0,
-"name": &"Death",
-"speed": 10.0
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_gjqry")
@@ -126,7 +106,27 @@ animations = [{
 "texture": SubResource("AtlasTexture_inbyj")
 }],
 "loop": 1,
-"name": &"Fly",
+"name": &"Chase",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5a7t0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gocm3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4fioo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2osip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h7ll7")
+}],
+"loop": 0,
+"name": &"Death",
 "speed": 10.0
 }, {
 "frames": [{
@@ -155,20 +155,29 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_qrxt0"]
 radius = 32.0
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_s1fef"]
+radius = 32.0
+
 [node name="HairyFairy" type="CharacterBody2D" unique_id=1681345278 groups=["Enemies"]]
 scale = Vector2(2, 2)
 collision_layer = 4
+collision_mask = 97
 script = ExtResource("1_gjqry")
 stats = ExtResource("2_gjqry")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1902261154]
 sprite_frames = SubResource("SpriteFrames_s1fef")
-animation = &"Idle"
+animation = &"Chase"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=261057620]
 visible = false
 scale = Vector2(0.5, 0.5)
 shape = SubResource("CircleShape2D_qrxt0")
+
+[node name="AttackHitbox" type="Area2D" parent="." unique_id=965087584]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=2134018301]
+shape = SubResource("CircleShape2D_s1fef")
 
 [node name="StateMachine" type="Node" parent="." unique_id=1862104829]
 script = ExtResource("7_2osip")

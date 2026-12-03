@@ -11,6 +11,7 @@ signal stats_changed
 @export var stats: CharacterStats
 @export var weapon_stats: WeaponStats
 @export var item_pickup_lock_time: float = 1.0
+@export var hurt_invuln_time: float = 1.0   # seconds of invincibility after taking a hit
 
 var base_stats: CharacterStats
 var base_weapon_stats: WeaponStats
@@ -30,19 +31,28 @@ var invulnerable: bool = false
 var is_dead: bool = false
 var dash_cooldown_remaining: float = 0.0
 var shoot_lock_remaining: float = 0.0
+var hurt_invuln_remaining: float = 0.0
 
-const DAMAGE_TICK_RATE: float = 2.5
+const HIT_DAMAGE: float = 1.0
 
 @onready var hurtbox: Area2D = %HurtBox
+
+@export_group("Audio")
+@export var hurt_sfx: AudioStream
+@export var death_sfx: AudioStream
+@export var hurt_sfx_interval: float = 0.5   # minimum seconds between hurt sounds
 
 # --- Setup ---------------------------------------------------------------
 
 func _ready() -> void:
+	print("[Player] script: ", get_script().resource_path, " | monitoring: ", hurtbox.monitoring)
+	hurtbox.body_entered.connect(func(b): print("[HurtBox] body_entered: ", b.name, " groups: ", b.get_groups()))
 	died.connect(_on_died)
 	if GameState.selected_character:
 		apply_character(GameState.selected_character)
 	else:
 		_setup_stats()   # no character chosen (test scenes): use the Inspector's stats
+	print("[HurtBox] mask: ", hurtbox.collision_mask, " | monitoring: ", hurtbox.monitoring, " | shape disabled: ", hurtbox.get_child(0).disabled if hurtbox.get_child(0) is CollisionShape2D else "no shape child")
 
 func _setup_stats() -> void:
 	base_stats = stats
@@ -80,7 +90,9 @@ func _physics_process(delta: float) -> void:
 		dash_cooldown_remaining = maxf(dash_cooldown_remaining - delta, 0.0)
 	if shoot_lock_remaining > 0.0:
 		shoot_lock_remaining = maxf(shoot_lock_remaining - delta, 0.0)
-	_process_hurtbox_damage(delta)
+	if hurt_invuln_remaining > 0.0:
+		hurt_invuln_remaining = maxf(hurt_invuln_remaining - delta, 0.0)
+	_process_hurtbox_damage()
 
 # --- Dash and shooting availability --------------------------------------
 
@@ -102,24 +114,40 @@ func can_shoot() -> bool:
 
 # --- Damage --------------------------------------------------------------
 
-func _process_hurtbox_damage(delta: float) -> void:
-	var overlapping_enemies := hurtbox.get_overlapping_bodies().filter(
+func _process_hurtbox_damage() -> void:
+	var bodies := hurtbox.get_overlapping_bodies()
+	if not bodies.is_empty():
+		print("overlapping: ", bodies, " | invulnerable: ", invulnerable, " | i-frames: ", hurt_invuln_remaining)
+		for b in bodies:
+			print("  ", b.name, " groups: ", b.get_groups(), " is_frozen: ", b.get("is_frozen"))
+	var overlapping_enemies := bodies.filter(
 		func(b): return b.is_in_group("Enemies") and not b.get("is_frozen")
 	)
 	if overlapping_enemies.is_empty():
 		return
-	take_damage(DAMAGE_TICK_RATE * overlapping_enemies.size() * delta)
+	take_damage(HIT_DAMAGE)
+#func _process_hurtbox_damage() -> void:
+	#var overlapping_enemies := hurtbox.get_overlapping_bodies().filter(
+		#func(b): return b.is_in_group("Enemies") and not b.get("is_frozen")
+	#)
+	#if overlapping_enemies.is_empty():
+		#return
+	#take_damage(HIT_DAMAGE)
 
 func take_damage(amount: float) -> void:
-	if invulnerable or is_dead:
+	if invulnerable or is_dead or hurt_invuln_remaining > 0.0:
 		return
 	health -= amount
 	health_changed.emit(health, current_stats.max_health)
-	if health <= 0:
+	if health <= 1:
 		is_dead = true
 		died.emit()
+	else:
+		hurt_invuln_remaining = hurt_invuln_time
+		Audio.play_sfx(hurt_sfx, 0.0, 0.08, 0, hurt_sfx_interval)
 
 func _on_died() -> void:
+	Audio.play_sfx(death_sfx)
 	GameState.end_run(false)
 
 # --- Items and stats -----------------------------------------------------

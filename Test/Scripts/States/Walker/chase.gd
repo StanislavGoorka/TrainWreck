@@ -3,6 +3,7 @@ extends State
 var attack_area: Area2D
 
 func enter(_msg := {}) -> void:
+	print("[Enemy] ", actor.name, " layer: ", actor.collision_layer, " | groups: ", actor.get_groups(), " | is_frozen: ", actor.get("is_frozen"))
 	print("[Chase] ", actor.name, " entered Chase, has get_chase_direction: ", actor.has_method("get_chase_direction"))
 	if not attack_area:
 		attack_area = actor.get_node("AttackHitbox")

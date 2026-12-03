@@ -7,9 +7,11 @@
 [ext_resource type="Resource" uid="uid://dxtyibfhdgmdo" path="res://Test/Scripts/Resource/WeaponResource/SlingerWeaponStats.tres" id="3_24h7d"]
 [ext_resource type="Texture2D" uid="uid://bipbtyyxgl6kn" path="res://Test/Assets/Characters/Gunslinger/idlebody0-1.png" id="3_vtas4"]
 [ext_resource type="Texture2D" uid="uid://p1xpq8l0jgru" path="res://Test/Assets/Characters/Gunslinger/newrun.png" id="3_xjjyk"]
+[ext_resource type="AudioStream" uid="uid://b4mp68l7d4y25" path="res://Test/Assets/Audio/Roblox Death Sound (Oof) - Sound Effect (HD).mp3" id="4_eypof"]
 [ext_resource type="Texture2D" uid="uid://dntnr77kp20ef" path="res://Test/Assets/NPCs/SPRITE-npc.png" id="4_gter5"]
 [ext_resource type="Texture2D" uid="uid://256ntq8o4j3n" path="res://Placeholders/Assets/Sprites/Character/run.png" id="4_xjjyk"]
 [ext_resource type="PackedScene" uid="uid://dh84w2ywespdn" path="res://Placeholders/Scenes/Characters/aim.tscn" id="5_3ka0k"]
+[ext_resource type="AudioStream" uid="uid://cae8h8vctrbp3" path="res://Test/Assets/Audio/GTA V Death - Sound Effect.mp3" id="5_ximhh"]
 [ext_resource type="Texture2D" uid="uid://dly7ng78fabto" path="res://Test/Assets/Characters/Gunslinger/headwip2.png" id="6_obuwp"]
 [ext_resource type="Texture2D" uid="uid://b1v3uylp7vjun" path="res://Test/Assets/Characters/Gunslinger/idlehead0-1.png" id="7_gipwc"]
 [ext_resource type="Script" uid="uid://cnjcqra5mo52" path="res://Placeholders/Scripts/head.gd" id="8_psvmv"]
@@ -407,6 +409,8 @@ up_direction = Vector2(0, 1)
 script = ExtResource("1_h3pem")
 stats = ExtResource("2_gipwc")
 weapon_stats = ExtResource("3_24h7d")
+hurt_sfx = ExtResource("4_eypof")
+death_sfx = ExtResource("5_ximhh")
 
 [node name="Body" type="AnimatedSprite2D" parent="." unique_id=2821241]
 material = SubResource("ShaderMaterial_gipwc")

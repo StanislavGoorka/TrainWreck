@@ -148,11 +148,11 @@ animations = [{
 radius = 32.0
 height = 128.0
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_bnn4b"]
-radius = 32.0
-height = 128.0
+[sub_resource type="CircleShape2D" id="CircleShape2D_s1fef"]
+radius = 113.137085
 
 [node name="MeleeGrunt" type="CharacterBody2D" unique_id=1065179710 groups=["Enemies"]]
+collision_layer = 4
 collision_mask = 97
 script = ExtResource("1_ab6r3")
 stats = ExtResource("2_wrj5c")
@@ -167,13 +167,10 @@ animation = &"Attack"
 scale = Vector2(0.8, 0.8)
 shape = SubResource("CapsuleShape2D_oey34")
 
-[node name="AttackHitbox" type="Area2D" parent="." unique_id=147150733]
-collision_layer = 0
-collision_mask = 2
+[node name="AttackHitbox" type="Area2D" parent="." unique_id=1302149305]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=1679258414]
-scale = Vector2(0.95, 0.95)
-shape = SubResource("CapsuleShape2D_bnn4b")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=418251555]
+shape = SubResource("CircleShape2D_s1fef")
 
 [node name="StateMachine" type="Node" parent="." unique_id=326978624 node_paths=PackedStringArray("initial_state")]
 script = ExtResource("2_11227")
