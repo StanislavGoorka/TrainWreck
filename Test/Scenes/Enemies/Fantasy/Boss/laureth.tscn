@@ -169,7 +169,7 @@ animations = [{
 }],
 "loop": 1,
 "name": &"Chase",
-"speed": 3.0
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -284,7 +284,7 @@ animations = [{
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4milh"]
 radius = 64.0
-height = 128.0
+height = 192.0
 
 [node name="Laureth" type="CharacterBody2D" unique_id=826778869 groups=["Enemies"]]
 collision_layer = 4
@@ -294,7 +294,7 @@ stats = ExtResource("2_sdx0o")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1754313837]
 sprite_frames = SubResource("SpriteFrames_6oee7")
-animation = &"WindUpUp"
+animation = &"Idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=434637230]
 shape = SubResource("CapsuleShape2D_4milh")

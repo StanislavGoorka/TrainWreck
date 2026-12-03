@@ -9,5 +9,6 @@ attack_radius = 260.0
 show_attack_area = true
 boss_name = "Laureth"
 max_health = 100.0
+speed = 380.0
 status_immunities = 8
 metadata/_custom_type_script = "uid://87s1uls37ewc"
