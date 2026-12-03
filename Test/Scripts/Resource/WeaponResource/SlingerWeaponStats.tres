@@ -1,9 +1,12 @@
 [gd_resource type="Resource" script_class="WeaponStats" format=3 uid="uid://dxtyibfhdgmdo"]
 
 [ext_resource type="Script" uid="uid://bpc1lop14aj1d" path="res://Test/Scripts/Resource/ResourceData/WeaponStats.gd" id="1_np7ps"]
+[ext_resource type="AudioStream" uid="uid://df15l2w7aiiu" path="res://Test/Assets/Audio/308 Single Isolated.mp3" id="2_fo5a3"]
 
 [resource]
 script = ExtResource("1_np7ps")
 damage = 2.5
 fire_rate = 0.8
+shot_sound = ExtResource("2_fo5a3")
+shot_volume_db = -15.0
 metadata/_custom_type_script = "uid://bpc1lop14aj1d"

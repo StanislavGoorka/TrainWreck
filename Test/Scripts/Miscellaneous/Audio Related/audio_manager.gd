@@ -13,6 +13,9 @@ var _active := 0
 var _current_stream: AudioStream
 var _fade_tween: Tween
 var _save_timer: Timer
+var _voices: Dictionary = {}        # stream -> how many copies are playing right now
+var _last_played: Dictionary = {}   # stream -> when it last started, in milliseconds
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # music keeps playing while paused
@@ -65,16 +68,27 @@ func stop_music(fade_time: float = 1.0) -> void:
 
 # --- SFX -----------------------------------------------------------------
 
-func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_variation: float = 0.0) -> void:
+func play_sfx(stream: AudioStream, volume_db: float = 0.0, pitch_variation: float = 0.0, max_voices: int = 0, min_interval: float = 0.0) -> void:
 	if not stream:
 		return
+	var now := Time.get_ticks_msec()
+	if min_interval > 0.0 and now - int(_last_played.get(stream, -1000000)) < min_interval * 1000.0:
+		return   # too soon after the last copy
+	if max_voices > 0 and int(_voices.get(stream, 0)) >= max_voices:
+		return   # already enough copies playing
+	_last_played[stream] = now
+	_voices[stream] = int(_voices.get(stream, 0)) + 1
+
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.bus = BUS_SFX
 	player.volume_db = volume_db
 	if pitch_variation > 0.0:
 		player.pitch_scale = randf_range(1.0 - pitch_variation, 1.0 + pitch_variation)
-	player.finished.connect(player.queue_free)
+	player.finished.connect(func():
+		_voices[stream] = maxi(int(_voices.get(stream, 1)) - 1, 0)
+		player.queue_free()
+	)
 	add_child(player)
 	player.play()
 

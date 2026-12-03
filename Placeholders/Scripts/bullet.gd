@@ -11,6 +11,7 @@ var knockback: float = 0.0
 var travel_dir := Vector2.RIGHT   # the direction the bullet was fired in
 
 func _ready() -> void:
+	add_to_group("PlayerBullets")
 	velocity = Vector2.RIGHT.rotated(rotation) * speed
 	travel_dir = Vector2.RIGHT.rotated(rotation)
 	var timer := get_tree().create_timer(lifetime)

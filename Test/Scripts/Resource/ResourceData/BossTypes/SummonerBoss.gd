@@ -114,7 +114,8 @@ func spawn_wave() -> void:
 	wave_number += 1
 	wave_started.emit(wave_number, count)
 
-
+func knockback_allowed() -> bool:
+	return vulnerable and super()
 
 func _enable_minion(enemy: Node, player_ref: Node) -> void:
 	if not is_instance_valid(enemy):
