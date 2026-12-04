@@ -11,6 +11,6 @@ description = "Last chance to board the train!"
 rarity = 1
 icon_sheet = ExtResource("1_kwol3")
 icon_grid_pos = Vector2i(3, 2)
-speed_add = 100.0
+speed_add = 75.0
 dash_distance_add = 50.0
 metadata/_custom_type_script = "uid://dt4uqd0oigesc"

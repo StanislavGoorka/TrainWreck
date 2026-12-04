@@ -33,6 +33,8 @@ func take_damage(amount: float, from_status: bool = false) -> void:
 	window_damage += allowed
 	# from_status = true here only skips the bleed multiplier, which was applied above.
 	super.take_damage(allowed, true)
+	if not from_status and not is_dead:
+		play_hurt()
 
 func window_cap() -> float:
 	var s := stats as SummonerBossStats

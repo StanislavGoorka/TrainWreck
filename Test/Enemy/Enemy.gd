@@ -33,6 +33,14 @@ var is_frozen: bool = false
 var knockback_velocity := Vector2.ZERO
 var _stagger_left := 0.0
 
+@export_group("Hurt")
+@export var hurt_animation: StringName = &"Hurt"
+@export var no_hurt_in_states: Array[StringName] = []   # states that must not be interrupted, e.g. a boss attack
+
+var _hurt_sprite: AnimatedSprite2D
+var _resume_anim: StringName = &""
+var _resume_frame := 0
+var _resume_progress := 0.0
 
 var _nav: RoomNav
 var _path := PackedVector2Array()
@@ -211,6 +219,11 @@ func _ready() -> void:
 	health = stats.max_health
 	health_changed.emit(health, stats.max_health)
 
+	_hurt_sprite = get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	if _hurt_sprite and not _hurt_sprite.animation_finished.is_connected(_on_sprite_animation_finished):
+		_hurt_sprite.animation_finished.connect(_on_sprite_animation_finished)
+
+
 func take_damage(amount: float, from_status: bool = false) -> void:
 	if is_dead:
 		return
@@ -223,6 +236,32 @@ func take_damage(amount: float, from_status: bool = false) -> void:
 		status.clear_all()   # also thaws, so the death animation can play
 		died.emit(self)
 		$StateMachine.transition_to(&"Dead")
+	elif not from_status:
+		play_hurt()   # burn and poison ticks don't flinch
+
+func play_hurt() -> void:
+	if is_dead or is_frozen or _hurt_sprite == null:
+		return
+	var frames := _hurt_sprite.sprite_frames
+	if frames == null or not frames.has_animation(hurt_animation):
+		return
+	var machine := get_node_or_null("StateMachine") as StateMachine
+	if machine and machine.current_state and no_hurt_in_states.has(StringName(machine.current_state.name)):
+		return
+
+	# Remember what was playing, so it can continue afterwards. Hits during a hurt animation don't overwrite it.
+	if _hurt_sprite.animation != hurt_animation:
+		_resume_anim = _hurt_sprite.animation
+		_resume_frame = _hurt_sprite.frame
+		_resume_progress = _hurt_sprite.frame_progress
+	_hurt_sprite.play(hurt_animation)
+
+func _on_sprite_animation_finished() -> void:
+	if is_dead or _hurt_sprite.animation != hurt_animation:
+		return
+	if _resume_anim != &"" and _hurt_sprite.sprite_frames.has_animation(_resume_anim):
+		_hurt_sprite.play(_resume_anim)
+		_hurt_sprite.set_frame_and_progress(_resume_frame, _resume_progress)
 
 func take_status_damage(amount: float) -> void:
 	take_damage(amount, true)

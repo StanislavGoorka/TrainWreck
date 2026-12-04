@@ -145,8 +145,8 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_oey34"]
-radius = 32.0
-height = 128.0
+radius = 99.99999
+height = 239.99997
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_s1fef"]
 radius = 113.137085
@@ -159,7 +159,7 @@ stats = ExtResource("2_wrj5c")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=207349174]
 position = Vector2(1.9073486e-06, 1.9073486e-06)
-scale = Vector2(5.333333, 5.333333)
+scale = Vector2(10.666666, 10.666666)
 sprite_frames = SubResource("SpriteFrames_oey34")
 animation = &"Attack"
 

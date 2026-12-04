@@ -10,6 +10,6 @@ description = "Tickets please."
 rarity = 2
 icon_sheet = ExtResource("1_lth6a")
 icon_grid_pos = Vector2i(3, 0)
-damage_add = 1.0
+damage_add = 0.35
 damage_mult = 1.2
 metadata/_custom_type_script = "uid://dt4uqd0oigesc"
