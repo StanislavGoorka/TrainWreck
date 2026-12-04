@@ -8,6 +8,6 @@ func opened() -> void:
 	if not player:
 		summary.text = ""
 		return
-	summary.text = "Coins: %d\nKeys: %d\nBombs: %d\nItems: %d" % [
-		player.currency, player.keys, player.bombs, player.inventory.size()
-	]
+	#summary.text = "Coins: %d\nKeys: %d\nBombs: %d\nItems: %d" % [
+		#player.currency, player.keys, player.bombs, player.inventory.size()
+	#]

@@ -37,9 +37,7 @@ script = ExtResource("2_udv4l")
 floor_time_limit = 120.0
 num_levels = 6
 
-[node name="Camera" type="Camera2D" parent="." unique_id=2137095995]
-position = Vector2(960, 540)
-limit_enabled = false
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1824950934]
 script = ExtResource("3_t55o4")
 
 [node name="Character1" parent="." unique_id=1089165954 instance=ExtResource("4_2xxq6")]

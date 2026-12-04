@@ -35,6 +35,7 @@ var hurt_invuln_remaining: float = 0.0
 
 const HIT_DAMAGE: float = 1.0
 
+
 @onready var hurtbox: Area2D = %HurtBox
 
 @export_group("Audio")
@@ -123,13 +124,7 @@ func _process_hurtbox_damage() -> void:
 	if overlapping_enemies.is_empty():
 		return
 	take_damage(HIT_DAMAGE)
-#func _process_hurtbox_damage() -> void:
-	#var overlapping_enemies := hurtbox.get_overlapping_bodies().filter(
-		#func(b): return b.is_in_group("Enemies") and not b.get("is_frozen")
-	#)
-	#if overlapping_enemies.is_empty():
-		#return
-	#take_damage(HIT_DAMAGE)
+
 
 func take_damage(amount: float) -> void:
 	if invulnerable or is_dead or hurt_invuln_remaining > 0.0:

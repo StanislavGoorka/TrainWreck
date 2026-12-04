@@ -6,7 +6,7 @@ extends State
 var _cooldown := 0.0
 
 func enter(_msg := {}) -> void:
-	actor.get_node("AnimatedSprite2D").play("Chase")
+	actor.get_node("AnimatedSprite2D").play("Fly")
 
 func exit() -> void:
 	_cooldown = attack_cooldown   # starts counting once the enemy leaves Chase to attack

@@ -19,7 +19,7 @@
 [ext_resource type="Script" uid="uid://0g01u7tt7754" path="res://Placeholders/Scripts/State Machine/State/Character/Idle.gd" id="14_r2syo"]
 [ext_resource type="Script" uid="uid://pov8jjokcrbj" path="res://Placeholders/Scripts/State Machine/State/Character/Move.gd" id="15_r2syo"]
 [ext_resource type="Script" uid="uid://obqms00c15x6" path="res://Placeholders/Scripts/State Machine/State/Character/Dash.gd" id="16_ut4w2"]
-[ext_resource type="Script" uid="uid://hsu0exngj66h" path="res://Test/Scripts/Character/DashBar.gd" id="18_l6cvs"]
+[ext_resource type="Script" uid="uid://hsu0exngj66h" path="res://Test/Scripts/UIElements/InRunUI/DashBar.gd" id="18_l6cvs"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gipwc"]
 shader = ExtResource("2_obuwp")
@@ -423,6 +423,8 @@ sprite_frames = SubResource("SpriteFrames_s1fef")
 animation = &"NewRun"
 script = ExtResource("8_psvmv")
 
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1512862341]
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=140333625]
 visible = false
 z_index = 2
@@ -456,8 +458,6 @@ script = ExtResource("15_r2syo")
 
 [node name="Dash" type="Node" parent="StateMachine" unique_id=853976739]
 script = ExtResource("16_ut4w2")
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1512862341]
 
 [node name="DashBar" type="ProgressBar" parent="." unique_id=1799556607]
 offset_right = 4.0

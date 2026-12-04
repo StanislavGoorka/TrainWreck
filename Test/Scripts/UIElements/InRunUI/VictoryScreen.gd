@@ -43,7 +43,7 @@ func _ready() -> void:
 	box.add_child(grid)
 
 	_add_row(grid, "Items collected", str(int(summary.get("items", 0))))
-	_add_row(grid, "Total time", GameState.format_time(float(summary.get("run_time", 0.0))))
+	#_add_row(grid, "Total time", GameState.format_time(float(summary.get("run_time", 0.0)))) THIS will be rebuild as right now it added the time left and not the time spent on each floor
 	_add_spacer(grid)
 
 	var floor_times: Array = summary.get("floor_times", [])
