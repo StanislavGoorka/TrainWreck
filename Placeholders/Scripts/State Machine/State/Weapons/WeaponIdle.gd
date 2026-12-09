@@ -24,7 +24,7 @@ func _shoot(player: Player) -> void:
 	aim.call("recoil")   # gun kick
 
 	bullet.global_position = %ShootingPoint.global_position
-	bullet.rotation = %ShootingPoint.global_rotation
+	bullet.rotation = %ShootingPoint.global_rotation + _random_spread(stats.spread_degrees)
 	bullet.damage = stats.damage
 	bullet.speed = stats.bullet_speed
 	bullet.knockback = stats.knockback
@@ -33,3 +33,10 @@ func _shoot(player: Player) -> void:
 
 	Audio.play_sfx(stats.shot_sound, stats.shot_volume_db, stats.shot_pitch_variation,
 		SHOT_SOUND_MAX_VOICES, SHOT_SOUND_MIN_INTERVAL)
+
+# A random angle inside the cone, in radians. Most shots land near the center and fewer at the edges.
+func _random_spread(total_degrees: float) -> float:
+	if total_degrees <= 0.0:
+		return 0.0
+	var half := deg_to_rad(total_degrees) * 0.5
+	return (randf() + randf() - 1.0) * half   # two random numbers added together cluster around the middle

@@ -8,5 +8,4 @@ script = ExtResource("1_np7ps")
 damage = 2.5
 fire_rate = 0.8
 shot_sound = ExtResource("2_fo5a3")
-shot_volume_db = -15.0
 metadata/_custom_type_script = "uid://bpc1lop14aj1d"
