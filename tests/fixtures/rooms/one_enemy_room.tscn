@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://Test/Scenes/Rooms/TemplateRooms/room_short.tscn" id="1_template"]
-[ext_resource type="Script" path="res://Test/Scripts/RoomRelated/EnemySpawnPoint.gd" id="2_point"]
+[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/room_short.tscn" id="1_template"]
+[ext_resource type="Script" uid="uid://cpewumyy3ucgl" path="res://Test/Scripts/RoomRelated/EnemySpawnPoint.gd" id="2_point"]
 [ext_resource type="PackedScene" path="res://tests/fixtures/dummy_enemy.tscn" id="3_enemy"]
 
 [node name="Room_Short" instance=ExtResource("1_template")]

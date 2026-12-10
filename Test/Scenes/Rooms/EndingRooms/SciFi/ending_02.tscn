@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://2tf01n6q2wcl"]
 
-[ext_resource type="PackedScene" uid="uid://cfypu2dt5rj1i" path="res://Test/Scenes/Rooms/TemplateRooms/ending_room.tscn" id="1_f1nxj"]
+[ext_resource type="PackedScene" uid="uid://cfypu2dt5rj1i" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/ending_room.tscn" id="1_f1nxj"]
 [ext_resource type="PackedScene" uid="uid://ctrsi0y1v5nap" path="res://Test/Scenes/InGameElements/portal.tscn" id="2_a51j5"]
 
 [node name="Ending" unique_id=1569111830 instance=ExtResource("1_f1nxj")]

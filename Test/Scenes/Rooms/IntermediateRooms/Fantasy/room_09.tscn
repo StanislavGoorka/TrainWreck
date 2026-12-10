@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://cw6aile4walax"]
 
-[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/room_short.tscn" id="1_jcgus"]
+[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/room_short.tscn" id="1_jcgus"]
 [ext_resource type="Script" uid="uid://cpewumyy3ucgl" path="res://Test/Scripts/RoomRelated/EnemySpawnPoint.gd" id="2_rpf24"]
 [ext_resource type="PackedScene" uid="uid://ddg40s5k5o81y" path="res://Test/Scenes/Enemies/Fantasy/rage_fairy.tscn" id="3_re6h4"]
 [ext_resource type="PackedScene" uid="uid://cbdjegwutnsfa" path="res://Test/Scenes/Enemies/Fantasy/Slayer.tscn" id="4_y83og"]

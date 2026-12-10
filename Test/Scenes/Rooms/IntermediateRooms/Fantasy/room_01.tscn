@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://c737qyc3syrr2"]
 
-[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/room_short.tscn" id="1_bcoou"]
+[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/room_short.tscn" id="1_bcoou"]
 [ext_resource type="Script" uid="uid://cpewumyy3ucgl" path="res://Test/Scripts/RoomRelated/EnemySpawnPoint.gd" id="2_i0bwm"]
 [ext_resource type="PackedScene" uid="uid://cbdjegwutnsfa" path="res://Test/Scenes/Enemies/Fantasy/Slayer.tscn" id="3_imvph"]
 

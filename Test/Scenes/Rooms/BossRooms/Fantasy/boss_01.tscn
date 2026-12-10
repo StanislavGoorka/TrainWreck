@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dfuseey0debj7"]
 
-[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/room_short.tscn" id="1_uskcv"]
+[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/room_short.tscn" id="1_uskcv"]
 [ext_resource type="Script" uid="uid://khoodlp5tkt6" path="res://Test/Scripts/RoomRelated/BossRoom.gd" id="2_jx1hf"]
 [ext_resource type="PackedScene" uid="uid://cog0w8lchwaxn" path="res://Test/Scenes/Enemies/Fantasy/Boss/laureth.tscn" id="3_b48fx"]
 [ext_resource type="Script" uid="uid://cpewumyy3ucgl" path="res://Test/Scripts/RoomRelated/EnemySpawnPoint.gd" id="3_uskcv"]

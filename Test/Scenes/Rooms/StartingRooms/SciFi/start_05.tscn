@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://k4oqles1eiv5"]
 
-[ext_resource type="PackedScene" uid="uid://b6d7j4qluiun4" path="res://Test/Scenes/Rooms/TemplateRooms/starting_room.tscn" id="1_oe4ck"]
+[ext_resource type="PackedScene" uid="uid://b6d7j4qluiun4" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/starting_room.tscn" id="1_oe4ck"]
 
 [node name="Start" unique_id=978621589 instance=ExtResource("1_oe4ck")]
 

@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://utjpil7fst6v"]
 
-[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/room_short.tscn" id="1_kjv3m"]
+[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/room_short.tscn" id="1_kjv3m"]
 [ext_resource type="PackedScene" uid="uid://krl3o4aw3ff8" path="res://Test/Scenes/InGameElements/pedestal.tscn" id="2_xvvid"]
 
 [node name="Room_Short" unique_id=389382859 instance=ExtResource("1_kjv3m")]

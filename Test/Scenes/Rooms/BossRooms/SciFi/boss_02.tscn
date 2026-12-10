@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://ceev58p136los"]
 
-[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/room_short.tscn" id="1_47c7g"]
+[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/room_short.tscn" id="1_47c7g"]
 [ext_resource type="Script" uid="uid://cpewumyy3ucgl" path="res://Test/Scripts/RoomRelated/EnemySpawnPoint.gd" id="2_acsl2"]
 [ext_resource type="Script" uid="uid://khoodlp5tkt6" path="res://Test/Scripts/RoomRelated/BossRoom.gd" id="2_b72ma"]
 [ext_resource type="PackedScene" uid="uid://csm6naduwvxy6" path="res://Test/Scenes/Enemies/Fantasy/Boss/boris.tscn" id="3_acsl2"]
