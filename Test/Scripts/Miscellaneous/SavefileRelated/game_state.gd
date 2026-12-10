@@ -23,6 +23,10 @@ var dialogue_progress: Dictionary = {}   # speaker id -> number of lines already
 var game_over: bool = false
 var run_active: bool = false
 var last_run: Dictionary = {}                   # summary of the run that just ended
+var current_biome: String = ""                # the biome of the floor being played
+var available_biomes: Array[String] = []      # filled by rooms.gd from the folders
+var floor_changing: bool = false              # true from the portal press until the new floor is ready
+
 
 signal floor_changed(floor_number: int)
 
@@ -88,6 +92,8 @@ func go_to_hub() -> void:
 	SceneLoader.change_scene(HUB_SCENE)
 
 func start_run() -> void:
+	current_biome = ""
+	floor_changing = false
 	if SceneLoader.busy:
 		return
 	game_over = false
@@ -101,14 +107,26 @@ func start_run() -> void:
 	save_game()
 	SceneLoader.change_scene(RUN_SCENE)
 
-func advance_floor() -> void:
+# biome: the folder name to use for the next floor. Empty keeps the current biome.
+func advance_floor(biome: String = "") -> void:
 	if is_final_floor():
 		end_run(true)
 		return
+	if floor_changing:
+		return   # a second portal pressed during the fade
+	floor_changing = true
 	floor_times.append(floor_time)
 	floor_time = 0.0
 	current_floor += 1
+	if biome != "":
+		current_biome = biome   # rooms.gd resolves it and falls back safely if it doesn't exist
 	floor_changed.emit(current_floor)
+
+func has_biome(biome_name: String) -> bool:
+	for b in available_biomes:
+		if b.to_lower() == biome_name.to_lower():
+			return true
+	return false
 
 func end_run(won: bool, abandoned: bool = false, reason: String = "") -> void:
 	if not run_active:

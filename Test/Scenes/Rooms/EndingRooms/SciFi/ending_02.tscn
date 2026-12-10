@@ -13,3 +13,5 @@ position = Vector2(-640, 128)
 
 [node name="Area2D" parent="." index="3" unique_id=1622554780 instance=ExtResource("2_a51j5")]
 position = Vector2(1536, 512)
+biome = "Fantasy"
+prompt_format = "Board train to Fantasy"

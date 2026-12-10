@@ -2,20 +2,21 @@ extends Node2D
 
 @onready var player: CharacterBody2D = get_node_or_null("/root/Game/Character1")
 
-const STARTING_ROOMS_FOLDER := "res://Test/Scenes/Rooms/StartingRooms/"
-const INTERMEDIATE_ROOMS_FOLDER := "res://Test/Scenes/Rooms/IntermediateRooms/"
-const ENDING_ROOMS_FOLDER := "res://Test/Scenes/Rooms/EndingRooms/"
-const SPECIAL_ROOMS_FOLDER := "res://Test/Scenes/Rooms/SpecialRooms/"
-const BOSS_ROOMS_FOLDER := "res://Test/Scenes/Rooms/BossRooms/"
+# One primary folder per room kind. Each contains one subfolder per biome.
+const ROOM_FOLDERS := {
+	"start": "res://Test/Scenes/Rooms/StartingRooms/",
+	"intermediate": "res://Test/Scenes/Rooms/IntermediateRooms/",
+	"end": "res://Test/Scenes/Rooms/EndingRooms/",
+	"special": "res://Test/Scenes/Rooms/SpecialRooms/",
+	"boss": "res://Test/Scenes/Rooms/BossRooms/",
+}
+const REQUIRED_KINDS: Array[String] = ["start", "intermediate", "end"]
 
-var START_ROOMS: Array = []
-var INTERMEDIATE_ROOMS: Array = []
-var END_ROOMS: Array = []
-var SPECIAL_ROOMS: Array = []
-var BOSS_ROOMS: Array = []
+@export var num_levels: int = 10             # rooms on FLOOR 1. Every later floor has one room less.
+@export var floor_time_limit: float = 300.0  # seconds per floor
+@export var first_floor_biome: String = ""   # folder name for floor 1. Empty = random.
 
-@export var floor_time_limit: float = 300.0   # seconds per floor (300 = 05:00)
-@export var num_levels: int = 7   # rooms on FLOOR 1. Every later floor has one room less.
+var biomes := {}                # biome name -> {kind -> Array of PackedScene}
 var generation_seed: int = 0
 
 var current_rooms: Array[Node2D] = []
@@ -28,39 +29,101 @@ func _ready() -> void:
 		push_error("❌ Could not find the Player node! Make sure Character1 exists under /root/Game/")
 		return
 
-	_load_room_scenes(STARTING_ROOMS_FOLDER, START_ROOMS)
-	_load_room_scenes(INTERMEDIATE_ROOMS_FOLDER, INTERMEDIATE_ROOMS)
-	_load_room_scenes(ENDING_ROOMS_FOLDER, END_ROOMS)
-	_load_room_scenes(SPECIAL_ROOMS_FOLDER, SPECIAL_ROOMS)
-	_load_room_scenes(BOSS_ROOMS_FOLDER, BOSS_ROOMS)
-
-	if START_ROOMS.is_empty() or END_ROOMS.is_empty() or INTERMEDIATE_ROOMS.is_empty():
-		push_error("❌ Missing start, intermediate or ending rooms! Check folder paths.")
+	_discover_biomes()
+	if biomes.is_empty():
+		push_error("❌ No usable biome found. Each biome needs Start, Intermediate and Ending rooms in subfolders of the room folders.")
 		return
-	if SPECIAL_ROOMS.is_empty():
-		push_warning("⚠️ No special rooms loaded, floors will have none.")
-	if BOSS_ROOMS.is_empty():
-		push_warning("⚠️ No boss rooms loaded, floors will have none.")
+
+	var first_biome := first_floor_biome if GameState.current_biome == "" else GameState.current_biome
+	var first_floor: int = maxi(num_levels, GameState.MIN_FLOOR_ROOMS)
+	GameState.total_floors = first_floor - GameState.MIN_FLOOR_ROOMS + 1
 
 	# One seed per run. Floors continue the same random sequence.
 	generation_seed = randi()
 	seed(generation_seed)
 	print("🔁 Generation Seed:", generation_seed)
-	
-	var first_floor: int = maxi(num_levels, GameState.MIN_FLOOR_ROOMS)
-	GameState.total_floors = first_floor - GameState.MIN_FLOOR_ROOMS + 1
-	
+
 	_build_fade()
 	GameState.floor_changed.connect(_on_floor_changed)
-	_spawn_floor(GameState.current_floor)
 
-func _load_room_scenes(folder_path: String, target_array: Array) -> void:
-	for path in ResourceFolder.list(folder_path, "tscn"):
-		var scene = load(path)
-		if scene:
-			target_array.append(scene)
-		else:
-			push_warning("⚠️ Failed to load room scene: " + path)
+	var biome := _choose_biome(first_biome)
+	GameState.current_biome = biome
+	_spawn_floor(GameState.current_floor, biome)
+
+# --- Biomes --------------------------------------------------------------
+
+func _discover_biomes() -> void:
+	biomes.clear()
+	for kind in ROOM_FOLDERS:
+		var folder: String = ROOM_FOLDERS[kind]
+		var dir := DirAccess.open(folder)
+		if dir == null:
+			push_warning("⚠️ Missing folder: " + folder)
+			continue
+		if not ResourceFolder.list(folder, "tscn").is_empty():
+			push_warning("⚠️ %s has rooms outside a biome folder. They are ignored." % folder)
+		for biome_name in dir.get_directories():
+			if biome_name.begins_with("."):
+				continue
+			if not biomes.has(biome_name):
+				biomes[biome_name] = {}
+			var scenes: Array = []
+			for path in ResourceFolder.list(folder.path_join(biome_name), "tscn"):
+				var scene = load(path)
+				if scene:
+					scenes.append(scene)
+				else:
+					push_warning("⚠️ Failed to load room scene: " + path)
+			biomes[biome_name][kind] = scenes
+
+	# A biome that can't build a floor is dropped, with the reason.
+	for biome_name in biomes.keys():
+		var pool: Dictionary = biomes[biome_name]
+		var missing: Array[String] = []
+		for kind in REQUIRED_KINDS:
+			if not _has(pool, kind):
+				missing.append(kind)
+		if not missing.is_empty():
+			push_warning("⚠️ Biome '%s' is skipped: no rooms for %s." % [biome_name, ", ".join(PackedStringArray(missing))])
+			biomes.erase(biome_name)
+			continue
+		for optional_kind in ["special", "boss"]:
+			if not _has(pool, optional_kind):
+				push_warning("⚠️ Biome '%s' has no %s rooms, so its floors are built without them." % [biome_name, optional_kind])
+		print("🌍 Biome '%s' loaded: %s" % [biome_name, _summary(pool)])
+
+	GameState.available_biomes.clear()
+	for biome_name in biomes.keys():
+		GameState.available_biomes.append(biome_name)
+
+func _summary(pool: Dictionary) -> String:
+	var parts: Array[String] = []
+	for kind in ROOM_FOLDERS:
+		parts.append("%s %d" % [kind, (pool.get(kind, []) as Array).size()])
+	return ", ".join(PackedStringArray(parts))
+
+# The folder name that matches the wanted one (ignoring case), or "" if there is none.
+func _resolve_biome(wanted: String) -> String:
+	for biome_name in biomes.keys():
+		if String(biome_name).to_lower() == wanted.to_lower():
+			return biome_name
+	return ""
+
+func _choose_biome(wanted: String) -> String:
+	var resolved := _resolve_biome(wanted)
+	if resolved != "":
+		return resolved
+	if wanted != "":
+		push_warning("⚠️ Biome '%s' not found. Available: %s. Using a random one." % [wanted, ", ".join(PackedStringArray(biomes.keys()))])
+	var names := biomes.keys()
+	return names[randi() % names.size()]
+
+func _has(pool: Dictionary, kind: String) -> bool:
+	return not (pool.get(kind, []) as Array).is_empty()
+
+func _pick(pool: Dictionary, kind: String) -> PackedScene:
+	var list: Array = pool.get(kind, [])
+	return list[randi() % list.size()]
 
 # --- Floors --------------------------------------------------------------
 
@@ -68,15 +131,16 @@ func _floor_room_count(floor_number: int) -> int:
 	var first_floor: int = maxi(num_levels, GameState.MIN_FLOOR_ROOMS)
 	return maxi(first_floor - (floor_number - 1), GameState.MIN_FLOOR_ROOMS)
 
-func _spawn_floor(floor_number: int) -> void:
+func _spawn_floor(floor_number: int, biome: String) -> void:
+	var pool: Dictionary = biomes[biome]
 	var count: int = _floor_room_count(floor_number)
 	var boss_index: int = count - 2
-	print("🚂 Floor %d: %d rooms" % [floor_number, count])
+	print("🚂 Floor %d (%s): %d rooms" % [floor_number, biome, count])
 	GameState.start_floor_timer(floor_time_limit)
 
 	# One slot for the special room: anywhere except the start, the boss and the end.
 	var special_index := -1
-	if not SPECIAL_ROOMS.is_empty():
+	if _has(pool, "special"):
 		var valid_indices: Array[int] = []
 		for i in range(1, count - 1):
 			if i != boss_index:
@@ -88,15 +152,15 @@ func _spawn_floor(floor_number: int) -> void:
 	for i in range(count):
 		var room_scene: PackedScene
 		if i == 0:
-			room_scene = START_ROOMS[randi() % START_ROOMS.size()]
+			room_scene = _pick(pool, "start")
 		elif i == count - 1:
-			room_scene = END_ROOMS[randi() % END_ROOMS.size()]
-		elif i == boss_index and not BOSS_ROOMS.is_empty():
-			room_scene = BOSS_ROOMS[randi() % BOSS_ROOMS.size()]
+			room_scene = _pick(pool, "end")
+		elif i == boss_index and _has(pool, "boss"):
+			room_scene = _pick(pool, "boss")
 		elif i == special_index:
-			room_scene = SPECIAL_ROOMS[randi() % SPECIAL_ROOMS.size()]
+			room_scene = _pick(pool, "special")
 		else:
-			room_scene = INTERMEDIATE_ROOMS[randi() % INTERMEDIATE_ROOMS.size()]
+			room_scene = _pick(pool, "intermediate")
 
 		var room: Node2D = room_scene.instantiate()
 		if i == count - 1:
@@ -105,7 +169,7 @@ func _spawn_floor(floor_number: int) -> void:
 
 		var left_door = room.get_node_or_null("Connector/Left")
 		if left_door == null:
-			push_error("❌ Room #" + str(i) + " is missing Connector/Left.")
+			push_error("❌ Room #" + str(i) + " (" + room.name + ") is missing Connector/Left.")
 			room.queue_free()
 			continue
 
@@ -132,7 +196,7 @@ func _place_player(pos: Vector2) -> void:
 	player.velocity = Vector2.ZERO
 	var cam := player.get_node_or_null("Camera2D") as Camera2D
 	if cam:
-		cam.reset_smoothing()   # the camera jumps with the player instead of gliding
+		cam.reset_smoothing()
 
 func _clear_rooms() -> void:
 	for room in current_rooms:
@@ -150,12 +214,15 @@ func _on_floor_changed(floor_number: int) -> void:
 	await _fade(1.0, 0.5)
 
 	_clear_rooms()
-	_spawn_floor(floor_number)
+	var biome := _choose_biome(GameState.current_biome)
+	GameState.current_biome = biome
+	_spawn_floor(floor_number, biome)
 	await get_tree().process_frame
 
 	player.process_mode = Node.PROCESS_MODE_INHERIT
 	await _fade(0.0, 0.5)
 	GameState.clock_paused = false
+	GameState.floor_changing = false
 	transitioning = false
 
 # --- Fade ----------------------------------------------------------------
@@ -186,4 +253,5 @@ func _process(_delta: float) -> void:
 func restart_game() -> void:
 	print("🔄 Restarting game...")
 	GameState.current_floor = 1
+	GameState.current_biome = ""
 	get_tree().reload_current_scene()

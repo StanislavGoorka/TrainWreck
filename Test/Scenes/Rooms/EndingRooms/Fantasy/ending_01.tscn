@@ -25,3 +25,5 @@ position = Vector2(-192, 0)
 
 [node name="Portal" parent="." index="3" unique_id=1622554780 instance=ExtResource("2_1jldr")]
 position = Vector2(1536, 512)
+biome = "SciFi"
+prompt_format = "Board Train to SciFi"

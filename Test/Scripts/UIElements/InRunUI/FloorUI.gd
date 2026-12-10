@@ -8,4 +8,7 @@ func _ready() -> void:
 	_refresh()
 
 func _refresh() -> void:
-	text = GameState.floor_title(GameState.current_floor)
+	var title := GameState.floor_title(GameState.current_floor)
+	if GameState.current_biome != "":
+		title += "  -  " + GameState.current_biome
+	text = title
