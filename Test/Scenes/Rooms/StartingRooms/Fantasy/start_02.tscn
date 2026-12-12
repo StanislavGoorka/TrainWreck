@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://cgeffdr5v3hr2"]
 
-[ext_resource type="PackedScene" uid="uid://b6d7j4qluiun4" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/starting_room.tscn" id="1_ok4c7"]
+[ext_resource type="PackedScene" uid="uid://b6d7j4qluiun4" path="res://Test/Scenes/Rooms/TemplateRooms/Basic/starting_room.tscn" id="1_ok4c7"]
 [ext_resource type="Texture2D" uid="uid://d3kqbldp6n3o" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-LAURETH.png" id="2_1413u"]
 [ext_resource type="Script" uid="uid://gx7igrbwyur1" path="res://Test/Scripts/NPCsAndInteractables/NPC.gd" id="2_cbted"]
 [ext_resource type="PackedScene" uid="uid://bpq21igq6e0qv" path="res://Test/Scenes/NPCs/Lime.tscn" id="3_clsuh"]
