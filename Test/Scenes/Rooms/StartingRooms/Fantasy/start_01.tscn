@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bt2l3hcwcjknn"]
 
-[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Basic/room_short.tscn" id="1_5g713"]
+[ext_resource type="PackedScene" uid="uid://4wohkakfhby0" path="res://Test/Scenes/Rooms/TemplateRooms/Fantasy/room_short.tscn" id="1_5g713"]
 [ext_resource type="PackedScene" uid="uid://krl3o4aw3ff8" path="res://Test/Scenes/InGameElements/pedestal.tscn" id="2_reya6"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_44lqo"]
