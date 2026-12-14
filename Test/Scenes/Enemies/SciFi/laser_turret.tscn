@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://cvjyxabc8g6m6"]
+
+[ext_resource type="Texture2D" uid="uid://6jnh5e74hyv3" path="res://Placeholders/Assets/Sprites/Enemies/Laser Turret Sprite Sheet (1).png" id="1_7veb0"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3h7fs"]
+atlas = ExtResource("1_7veb0")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cyg1l"]
+atlas = ExtResource("1_7veb0")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3d20j"]
+atlas = ExtResource("1_7veb0")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lwvcp"]
+atlas = ExtResource("1_7veb0")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_45231"]
+atlas = ExtResource("1_7veb0")
+region = Rect2(128, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_o7huf"]
+atlas = ExtResource("1_7veb0")
+region = Rect2(160, 32, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_60jso"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3h7fs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cyg1l")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3d20j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lwvcp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_45231")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_o7huf")
+}],
+"loop": 1,
+"name": &"Idle",
+"speed": 6.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_86jof"]
+radius = 32.0
+
+[node name="LaserTurret" type="CharacterBody2D" unique_id=830862060]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1468735291]
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_60jso")
+animation = &"Idle"
+frame = 1
+frame_progress = 0.88554305
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=367614866]
+shape = SubResource("CircleShape2D_86jof")

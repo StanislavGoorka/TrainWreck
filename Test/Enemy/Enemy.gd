@@ -7,6 +7,8 @@ signal health_changed(current: float, max_value: float)
 @export var stats: EnemyStats
 @export var sprite_faces_left: bool = true
 
+
+
 var health: float
 var is_dead: bool = false
 var target: Node2D = null
@@ -36,6 +38,8 @@ var _stagger_left := 0.0
 @export_group("Hurt")
 @export var hurt_animation: StringName = &"Hurt"
 @export var no_hurt_in_states: Array[StringName] = []   # states that must not be interrupted, e.g. a boss attack
+
+@export var contact_damage: bool = true   # false = touching it doesn't hurt (turrets)
 
 var _hurt_sprite: AnimatedSprite2D
 var _resume_anim: StringName = &""

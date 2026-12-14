@@ -119,7 +119,7 @@ func _process_hurtbox_damage() -> void:
 		for b in bodies:
 			print("  ", b.name, " groups: ", b.get_groups(), " is_frozen: ", b.get("is_frozen"))
 	var overlapping_enemies := bodies.filter(
-		func(b): return b.is_in_group("Enemies") and not b.get("is_frozen")
+		func(b): return b.is_in_group("Enemies") and not b.get("is_frozen") and b.get("contact_damage") != false
 	)
 	if overlapping_enemies.is_empty():
 		return
