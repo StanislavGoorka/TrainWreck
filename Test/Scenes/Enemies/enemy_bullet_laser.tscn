@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dwcywc81316md"]
+
+[ext_resource type="Texture2D" uid="uid://b1dyi10l38bg3" path="res://Placeholders/Assets/Sprites/Enemies/Projectiles (1).png" id="1_waqqx"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_l104o"]
+radius = 32.0
+height = 64.0
+
+[node name="EnemyBulletLaser" type="Area2D" unique_id=1431227733]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=216327202]
+position = Vector2(1.9073486e-06, 1.9073486e-06)
+scale = Vector2(3.9999998, 3.9999998)
+texture = ExtResource("1_waqqx")
+hframes = 4
+vframes = 2
+frame = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1850787455]
+scale = Vector2(0.75, 0.3)
+shape = SubResource("CapsuleShape2D_l104o")

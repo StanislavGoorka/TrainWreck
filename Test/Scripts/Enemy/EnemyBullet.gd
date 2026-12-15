@@ -47,6 +47,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 func _on_body_entered(body: Node) -> void:
+	if OS.is_debug_build():
+		print("[EnemyBullet] hit '%s' (%s) after %.2fs" % [body.name, body.get_class(), _age])
 	if body.is_in_group("Players") and body.has_method("take_damage"):
 		body.take_damage(damage)
 	queue_free()   # any wall, object or the player

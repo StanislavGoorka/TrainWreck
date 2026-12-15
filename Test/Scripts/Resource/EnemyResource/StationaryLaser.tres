@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TurretStats" format=3 uid="uid://bg1wl3spk63sb"]
+
+[ext_resource type="Script" uid="uid://cdk00xl2f2y5" path="res://Test/Scripts/Resource/ResourceData/TurretStats.gd" id="1_agoxh"]
+
+[resource]
+script = ExtResource("1_agoxh")
+speed = 0.0
+status_immunities = 2
+knockback_resistance = 1.0
+metadata/_custom_type_script = "uid://cdk00xl2f2y5"

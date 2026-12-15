@@ -109,8 +109,28 @@ func fire_bullet() -> void:
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = muzzle_position()
 	play_anim(&"Shoot")
+	print("[Turret] %s fired from %s toward %s" % [name, bullet.global_position, aim_direction()])
 
 # --- Laser ------------------------------------------------------------------
+
+# Says which check stops the turret from shooting, or "OK".
+func why_not(point: Vector2) -> String:
+	var dist := global_position.distance_to(point)
+	if dist > view_range:
+		return "OUT OF RANGE (%.0f px away, View Range is %.0f)" % [dist, view_range]
+	if view_angle_degrees < 359.5:
+		var facing := Vector2.RIGHT.rotated(deg_to_rad(view_direction_degrees))
+		var angle := absf(rad_to_deg(facing.angle_to(point - global_position)))
+		if angle > view_angle_degrees * 0.5:
+			return "OUTSIDE THE CONE (%.0f° from the view direction, half-angle is %.0f°)" % [angle, view_angle_degrees * 0.5]
+	var query := PhysicsRayQueryParameters2D.create(muzzle_position(), point, BLOCK_MASK)
+	query.collide_with_areas = false
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if not hit.is_empty():
+		var collider: Object = hit.collider
+		var who: String = String(collider.name) if collider is Node else str(collider)
+		return "SIGHT BLOCKED by '%s' (%s) at %s | muzzle at %s" % [who, collider.get_class(), hit.position, muzzle_position()]
+	return "OK"
 
 # How far the beam reaches before a wall or an object stops it.
 func beam_length(max_length: float) -> float:

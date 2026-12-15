@@ -1,6 +1,14 @@
 [gd_scene format=3 uid="uid://cvjyxabc8g6m6"]
 
 [ext_resource type="Texture2D" uid="uid://6jnh5e74hyv3" path="res://Placeholders/Assets/Sprites/Enemies/Laser Turret Sprite Sheet (1).png" id="1_7veb0"]
+[ext_resource type="Script" uid="uid://d0nldcb5dcdve" path="res://Test/Scripts/Enemy/TurretEnemy.gd" id="1_o7huf"]
+[ext_resource type="Resource" uid="uid://bg1wl3spk63sb" path="res://Test/Scripts/Resource/EnemyResource/StationaryLaser.tres" id="2_60jso"]
+[ext_resource type="Texture2D" uid="uid://b1dyi10l38bg3" path="res://Placeholders/Assets/Sprites/Enemies/Projectiles (1).png" id="2_45231"]
+[ext_resource type="PackedScene" uid="uid://dwcywc81316md" path="res://Test/Scenes/Enemies/enemy_bullet_laser.tscn" id="2_lhyp0"]
+[ext_resource type="Script" uid="uid://27p2yw820ads" path="res://Test/state_machine.gd" id="3_o7huf"]
+[ext_resource type="Script" uid="uid://l668mw15e0yg" path="res://Test/Scripts/States/Turret/TurretIdle.gd" id="4_60jso"]
+[ext_resource type="Script" uid="uid://b32q0fkaaelic" path="res://Test/Scripts/States/Turret/TurretShoot.gd" id="5_lhyp0"]
+[ext_resource type="Script" uid="uid://ch4skdnl70o42" path="res://Test/Scripts/States/Walker/death.gd" id="6_emjkt"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_3h7fs"]
 atlas = ExtResource("1_7veb0")
@@ -55,7 +63,11 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_86jof"]
 radius = 32.0
 
-[node name="LaserTurret" type="CharacterBody2D" unique_id=830862060]
+[node name="Turret" type="CharacterBody2D" unique_id=830862060]
+script = ExtResource("1_o7huf")
+bullet_scene = ExtResource("2_lhyp0")
+stats = ExtResource("2_60jso")
+sprite_faces_left = false
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1468735291]
 scale = Vector2(2, 2)
@@ -64,5 +76,33 @@ animation = &"Idle"
 frame = 1
 frame_progress = 0.88554305
 
+[node name="Barrel" type="Node2D" parent="." unique_id=33191301]
+
+[node name="Sprite2D" type="Sprite2D" parent="Barrel" unique_id=1777741968]
+position = Vector2(32, 0)
+texture = ExtResource("2_45231")
+hframes = 4
+vframes = 2
+frame = 4
+
+[node name="Muzzle" type="Marker2D" parent="Barrel" unique_id=1524593964]
+position = Vector2(32, 0)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=367614866]
 shape = SubResource("CircleShape2D_86jof")
+
+[node name="StateMachine" type="Node" parent="." unique_id=602451205]
+script = ExtResource("3_o7huf")
+metadata/_custom_type_script = "uid://27p2yw820ads"
+
+[node name="Idle" type="Node" parent="StateMachine" unique_id=251901443]
+script = ExtResource("4_60jso")
+metadata/_custom_type_script = "uid://bl77pnr08a6od"
+
+[node name="Shoot" type="Node" parent="StateMachine" unique_id=9311389]
+script = ExtResource("5_lhyp0")
+metadata/_custom_type_script = "uid://bl77pnr08a6od"
+
+[node name="Dead" type="Node" parent="StateMachine" unique_id=923142755]
+script = ExtResource("6_emjkt")
+metadata/_custom_type_script = "uid://bl77pnr08a6od"
