@@ -86,7 +86,7 @@ vframes = 2
 frame = 4
 
 [node name="Muzzle" type="Marker2D" parent="Barrel" unique_id=1524593964]
-position = Vector2(32, 0)
+position = Vector2(64, 0)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=367614866]
 shape = SubResource("CircleShape2D_86jof")

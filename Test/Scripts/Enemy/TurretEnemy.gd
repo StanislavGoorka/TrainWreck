@@ -91,16 +91,20 @@ func can_shoot_at(point: Vector2) -> bool:
 func has_line_of_sight(point: Vector2) -> bool:
 	var query := PhysicsRayQueryParameters2D.create(muzzle_position(), point, BLOCK_MASK)
 	query.collide_with_areas = false
+	query.exclude = [get_rid()]
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 # --- Bullets --------------------------------------------------------------
 
 func fire_bullet() -> void:
 	var s := stats as TurretStats
+	print("[Turret] %s: fire_bullet() called" % name)
 	var node: Node = bullet_scene.instantiate() if bullet_scene else EnemyBullet.new()
 	var bullet := node as EnemyBullet
 	if bullet == null:
-		push_error("%s: the bullet scene's root node must use EnemyBullet.gd" % name)
+		push_error("%s: the root node of '%s' is a %s with script %s. It must use EnemyBullet.gd." % [
+			name, bullet_scene.resource_path if bullet_scene else "the default bullet", node.get_class(), node.get_script()])
+		node.queue_free()
 		return
 	bullet.damage = s.damage
 	bullet.speed = s.bullet_speed
@@ -108,8 +112,8 @@ func fire_bullet() -> void:
 	bullet.direction = aim_direction()
 	get_tree().current_scene.add_child(bullet)
 	bullet.global_position = muzzle_position()
+	print("[Turret] %s fired from %s in direction %s | speed %.0f" % [name, bullet.global_position, aim_direction(), bullet.speed])
 	play_anim(&"Shoot")
-	print("[Turret] %s fired from %s toward %s" % [name, bullet.global_position, aim_direction()])
 
 # --- Laser ------------------------------------------------------------------
 
@@ -125,6 +129,7 @@ func why_not(point: Vector2) -> String:
 			return "OUTSIDE THE CONE (%.0f° from the view direction, half-angle is %.0f°)" % [angle, view_angle_degrees * 0.5]
 	var query := PhysicsRayQueryParameters2D.create(muzzle_position(), point, BLOCK_MASK)
 	query.collide_with_areas = false
+	query.exclude = [get_rid()]
 	var hit := get_world_2d().direct_space_state.intersect_ray(query)
 	if not hit.is_empty():
 		var collider: Object = hit.collider

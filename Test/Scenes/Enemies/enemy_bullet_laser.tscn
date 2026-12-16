@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dwcywc81316md"]
 
+[ext_resource type="Script" uid="uid://dcwgtuo5d7igf" path="res://Test/Scripts/Enemy/EnemyBullet.gd" id="1_0r3u8"]
 [ext_resource type="Texture2D" uid="uid://b1dyi10l38bg3" path="res://Placeholders/Assets/Sprites/Enemies/Projectiles (1).png" id="1_waqqx"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_l104o"]
@@ -7,6 +8,7 @@ radius = 32.0
 height = 64.0
 
 [node name="EnemyBulletLaser" type="Area2D" unique_id=1431227733]
+script = ExtResource("1_0r3u8")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=216327202]
 position = Vector2(1.9073486e-06, 1.9073486e-06)

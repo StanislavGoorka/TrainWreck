@@ -4,6 +4,9 @@
 
 [resource]
 script = ExtResource("1_agoxh")
+turn_speed_degrees = 300.0
+bullet_speed = 600.0
+bullet_lifetime = 2.5
 speed = 0.0
 status_immunities = 2
 knockback_resistance = 1.0
