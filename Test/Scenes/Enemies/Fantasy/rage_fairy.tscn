@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ddg40s5k5o81y"]
 
 [ext_resource type="Script" uid="uid://dmkcdsvli13np" path="res://Test/Enemy/Enemy.gd" id="1_vwgg0"]
-[ext_resource type="Resource" uid="uid://b135t1h63tk2c" path="res://Test/Scripts/Resource/EnemyResource/RageyFairy.tres" id="2_ccf2o"]
+[ext_resource type="Script" uid="uid://cbkrm70fghrrt" path="res://Test/Scripts/Resource/ResourceData/RageEnemyFlying.gd" id="2_txol7"]
 [ext_resource type="Texture2D" uid="uid://bqfchjpafk4l4" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-ragefairy-death-0-1.png" id="3_gnkua"]
 [ext_resource type="Texture2D" uid="uid://bj7qhjd4m3cs2" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-ragefairy-fly-0-1.png" id="4_vxj1l"]
 [ext_resource type="Texture2D" uid="uid://pnamjxo5bf61" path="res://Test/Assets/Enemies/SPRITE-ENEMY-FANTASY-ragefairy-hurt-0-1.png" id="5_k0ygx"]
@@ -10,6 +10,22 @@
 [ext_resource type="Script" uid="uid://dcftjpjmeika" path="res://Test/Scripts/States/Walker/idle.gd" id="8_k7lev"]
 [ext_resource type="Script" uid="uid://cgfyveyywsyjx" path="res://Test/Scripts/States/FlyingEnemy/FlyingChase.gd" id="9_m4wxf"]
 [ext_resource type="Script" uid="uid://ch4skdnl70o42" path="res://Test/Scripts/States/Walker/death.gd" id="10_mae7o"]
+
+[sub_resource type="Resource" id="Resource_txol7"]
+script = ExtResource("2_txol7")
+leg_time_min = 0.1
+leg_time_max = 0.22
+angle_min_degrees = 15.0
+angle_max_degrees = 45.0
+acceleration = 10000000.0
+leg_burst = 0.8
+burst_time = 0.5
+leg_slowdown = 0.0
+pause_between_legs = 0.0
+straighten_range = 100.0
+max_health = 4.0
+speed = 400.0
+metadata/_custom_type_script = "uid://cbkrm70fghrrt"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_2m7al"]
 atlas = ExtResource("3_gnkua")
@@ -163,11 +179,12 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_qrxt0"]
 radius = 32.0
 
-[node name="SlayFairy" type="CharacterBody2D" unique_id=1681345278 groups=["Enemies"]]
+[node name="RageFairy" type="CharacterBody2D" unique_id=1681345278 groups=["Enemies"]]
 scale = Vector2(2, 2)
 collision_layer = 4
+collision_mask = 7
 script = ExtResource("1_vwgg0")
-stats = ExtResource("2_ccf2o")
+stats = SubResource("Resource_txol7")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1902261154]
 sprite_frames = SubResource("SpriteFrames_s1fef")

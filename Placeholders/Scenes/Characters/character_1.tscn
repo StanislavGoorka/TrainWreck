@@ -404,7 +404,7 @@ height = 42.666668
 [node name="Character1" type="CharacterBody2D" unique_id=117572523 groups=["Players"]]
 z_index = 1
 collision_layer = 2
-collision_mask = 97
+collision_mask = 101
 up_direction = Vector2(0, 1)
 script = ExtResource("1_h3pem")
 stats = ExtResource("2_gipwc")

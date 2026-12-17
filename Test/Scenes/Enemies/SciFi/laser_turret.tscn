@@ -63,7 +63,9 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_86jof"]
 radius = 32.0
 
-[node name="Turret" type="CharacterBody2D" unique_id=830862060]
+[node name="Turret" type="CharacterBody2D" unique_id=830862060 groups=["Enemies"]]
+collision_layer = 4
+collision_mask = 103
 script = ExtResource("1_o7huf")
 bullet_scene = ExtResource("2_lhyp0")
 stats = ExtResource("2_60jso")

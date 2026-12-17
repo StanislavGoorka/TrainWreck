@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RageFlyingEnemy" format=3 uid="uid://clsyftd3vpwjm"]
+
+[ext_resource type="Script" uid="uid://cbkrm70fghrrt" path="res://Test/Scripts/Resource/ResourceData/RageEnemyFlying.gd" id="1_hvx7i"]
+
+[resource]
+script = ExtResource("1_hvx7i")
+leg_time_min = 0.15
+angle_max_degrees = 45.0
+acceleration = 999999999999.0
+leg_burst = 0.1
+burst_time = 0.15
+leg_slowdown = 0.0
+pause_between_legs = 0.01
+max_health = 4.0
+speed = 400.0
+metadata/_custom_type_script = "uid://cbkrm70fghrrt"

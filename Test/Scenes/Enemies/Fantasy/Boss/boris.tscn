@@ -66,6 +66,7 @@ height = 192.0
 
 [node name="Boris" type="CharacterBody2D" unique_id=1229167957 groups=["Bosses"]]
 collision_layer = 4
+collision_mask = 103
 script = ExtResource("1_4vnsp")
 stats = ExtResource("2_njmqx")
 

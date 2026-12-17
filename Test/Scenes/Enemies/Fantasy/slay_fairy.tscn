@@ -167,6 +167,7 @@ radius = 32.0
 z_index = 1
 scale = Vector2(2, 2)
 collision_layer = 4
+collision_mask = 7
 script = ExtResource("1_vwgg0")
 stats = ExtResource("2_cn0jq")
 
